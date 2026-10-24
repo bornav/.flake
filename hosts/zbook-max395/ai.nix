@@ -25,7 +25,7 @@
   };
   environment.systemPackages = [
     pkgs.radeontop
-    pkgs.amd-debug-tools
+    # pkgs.amd-debug-tools
     pkgs.nvtopPackages.amd
     # pkgs.llama-cpp-vulkan
     pkgs.llama-cpp-rocm

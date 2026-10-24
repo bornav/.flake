@@ -29,168 +29,6 @@ macros:
   "unbiased-strata": >
     /run/current-system/sw/bin/unbiased-strata
 models:
-  #Gemma4-31B:
-  #  cmd: >
-  #    ${latest-llama}
-  #    -hf unsloth/gemma-4-31B-it-GGUF:UD-Q4_K_XL
-  #    -c 20480
-  #    --temp 1
-  #    --top-p 0.95
-  #    --top-k 64
-
-  Gemma4-26B-A4B:
-    capabilities:
-      context: 20480
-    cmd: >
-      ${default-llama}
-      -hf unsloth/gemma-4-26B-A4B-it-GGUF:UD-Q4_K_M
-      -c 20480
-      --temp 1
-      --top-p 0.95
-      --top-k 64
-  Qwen3.6-27B-general:
-    capabilities:
-      context: 30720
-    cmd: >
-      ${latest-llama}
-      -hf unsloth/Qwen3.6-27B-GGUF:Q4_K_M
-      -c 30720
-      --temp 1
-      --top-p 0.95
-      --top-k 20
-      --min-p 0.0
-      --presence-penalty 0.0
-      --repeat-penalty 1.0
-  Gemma4-12B:
-    capabilities:
-      context: 25600
-    cmd: >
-      ${default-llama}
-      -hf unsloth/gemma-4-12B-it-qat-GGUF:UD-Q4_K_XL
-      -c 25600
-      --temp 1
-      --top-p 0.95
-      --top-k 64
-      --min-p 0.0
-      --presence-penalty 0.0
-      --repeat-penalty 1.0
-      --spec-type draft-mtp
-      --spec-draft-n-max 3
-
-  Qwen3.6-27B-Instruct:
-    capabilities:
-      context: 20480
-    cmd: >
-      ${latest-llama}
-      -hf unsloth/Qwen3.6-27B-GGUF:Q4_K_M
-      -c 20480
-      --temp 0.7
-      --top-p 0.80
-      --top-k 20
-      --min-p 0.0
-      --presence-penalty 1.5
-      --repeat-penalty 1.0
-      --reasoning off
-  Qwen3.6-27B-coding:
-    capabilities:
-      context: 40960
-    cmd: >
-      ${latest-llama}
-      -hf unsloth/Qwen3.6-27B-GGUF:Q4_K_M
-      -c 40960
-      --temp 0.6
-      --top-p 0.95
-      --top-k 20
-      --min-p 0.0
-      --presence-penalty 0.0
-      --repeat-penalty 1.0
-  Qwen3.6-27B-coding-ctx-big:
-    capabilities:
-      context: 92160
-    cmd: >
-      ${latest-llama}
-      -hf unsloth/Qwen3.6-27B-GGUF:Q4_K_M
-      -c 92160
-      --temp 0.6
-      --top-p 0.95
-      --top-k 20
-      --min-p 0.0
-      --presence-penalty 0.0
-      --repeat-penalty 1.0
-
-  Qwen3.8-27B-Instruct:
-    capabilities:
-      context: 20480
-    cmd: >
-      ${default-llama}
-      -hf unsloth/Qwen3.8-27B-GGUF:Q4_K_M
-      -c 20480
-      --temp 0.7
-      --top-p 0.80
-      --top-k 20
-      --min-p 0.0
-      --presence_penalty 1.5
-      --repeat-penalty 1.0
-      --reasoning off
-  # Qwen3.8-27B-coding:
-  #   capabilities:
-  #     context: 102400
-  #   cmd: >
-  #     ${latest-llama}
-  #     -hf unsloth/Qwen3.8-27B-GGUF:IQ4_XS
-  #     -c 102400
-  #     --temp 1
-  #     --top-p 0.95
-  #     --top-k 20
-  #     --min-p 0.0
-  #     --presence_penalty 0.0
-  #     --repeat-penalty 1.0
-  #     --offline
-  # Qwen3.8-27B-coding-ctx-big:
-  #   capabilities:
-  #     context: 122880
-  #   cmd: >
-  #     ${default-llama}
-  #     -hf unsloth/Qwen3.8-27B-GGUF:IQ4_XS
-  #     -c 122880
-  #     --temp 1
-  #     --top-p 0.95
-  #     --top-k 20
-  #     --min-p 0.0
-  #     --presence_penalty 0.0
-  #     --repeat-penalty 1.0
-  Qwen3.8-coding-mtp:
-    capabilities:
-      context: 81920
-    cmd: >
-      ${latest-llama}
-      -hf unsloth/Qwen3.8-27B-GGUF:IQ4_XS
-      -c 81920
-      --temp 1
-      --top-p 0.95
-      --top-k 20
-      --min-p 0.0
-      --presence_penalty 0.0
-      --repeat-penalty 1.0
-      --offline
-      --spec-type draft-mtp --spec-draft-n-max 3
-      --cache-type-k-draft q4_0 --cache-type-v-draft q4_0
-  Qwen3.8-coding-mtp-big:
-    capabilities:
-      context: 122880
-    cmd: >
-      ${latest-llama}
-      -hf unsloth/Qwen3.8-27B-GGUF:IQ4_XS
-      -c 122880
-      --temp 1
-      --top-p 0.95
-      --top-k 20
-      --min-p 0.0
-      --presence_penalty 0.0
-      --repeat-penalty 1.0
-      --offline
-      --spec-type draft-mtp --spec-draft-n-max 3
-      --cache-type-k-draft q4_0 --cache-type-v-draft q4_0
   Qwen3.8-ninfer:
     capabilities:
       context: 102032
@@ -233,44 +71,52 @@ models:
       --lm-head-draft
       --preserve-thinking
       --prefill-activations int8
-  # UnbiasedStrata (Strata engine + C++ front end), IQ3_S shards. llama-swap rewrites the
-  # reported model id, so clients see this name (the binary itself says iq3_xxs internally)
-  Qwen3.8-flash-next-iq3_s:
-    capabilities:
-      context: 262144
-      # context: 204800
-    cmd: >
-      ${unbiased-strata}
-      --model /home/user/projects/ai/models/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
-      --pack /home/user/git/UnbiasedStrata/build/pack-iq3-s
-      --mtp /home/user/git/UnbiasedStrata/build/mtp-bf16/rt
-      --ctx 262144
-      --threads 24
-      --host 0.0.0.0
-      --port ${PORT}
   Qwen3.8-flash-next-iq3_s_v:
     capabilities:
       context: 262144
     cmd: >
       ${unbiased-strata}
-      --model /home/user/projects/ai/models/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
-      --pack /home/user/git/UnbiasedStrata/build/pack-iq3-s
-      --mtp /home/user/git/UnbiasedStrata/build/mtp-bf16/rt
-      --mmproj /home/user/projects/ai/models/mmproj-Qwen3.8-Flash-Next-BF16.gguf
-      --ctx 262144
-      --threads 24
-      --host 0.0.0.0
-      --port ${PORT}
-  Qwen3.8-flash-next-iq3_s_low:
-    capabilities:
-      context: 262144
-    cmd: >
-      ${unbiased-strata}
-      --model /home/user/projects/ai/models/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
-      --pack /home/user/git/UnbiasedStrata/build/pack-iq3-s
-      --mtp /home/user/git/UnbiasedStrata/build/mtp-bf16/rt
-      --ctx 262144
-      --threads 24
-      --host 0.0.0.0
-      --port ${PORT}
-      -- --mmap-experts --resident-budget-gib 16 --ple-io direct
+      --engine strata
+      --model /home/user/projects/ai/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
+      --mmproj /home/user/projects/ai/models/IQ3_S/new/vision/mmproj-Qwen3.8-Flash-Next-BF16.gguf
+      --image-min-tokens 1024 --image-max-tokens 1024
+      --host 0.0.0.0 --port ${PORT}
+      -- --pack /home/user/projects/ai/models/IQ3_S/new/pack
+         --native /home/user/projects/ai/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
+         --ple-gguf /home/user/projects/ai/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf
+         --spec 4 --spec-min-p 0.5 --prefill auto
+         --expert-profile /home/user/projects/ai/models/IQ3_S/new/pack/expert-profile.bin
+         --expert-cache auto
+         --mtp /home/user/projects/ai/models/IQ3_S/new/mtp-bf16/rt
+         --vision --max-context 262144
+         --ple-io ram
+         --pool-workers 15
+         --kv int8
+         --kv-grow
+         --vram-reserve-mib 832
+  # Qwen3.8-flash-next-iq3_s_low:
+  #   capabilities:
+  #     context: 262144
+  #   cmd: >
+  #     ${unbiased-strata}
+  #     --model /home/user/projects/ai/models/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
+  #     --pack /home/user/git/UnbiasedStrata/build/pack-iq3-s
+  #     --mtp /home/user/git/UnbiasedStrata/build/mtp-bf16/rt
+  #     --ctx 262144
+  #     --threads 24
+  #     --host 0.0.0.0
+  #     --port ${PORT}
+  #     -- --mmap-experts --resident-budget-gib 16 --ple-io direct
+  # Qwen3.8-flash-next-iq3_s_v: old
+  #   capabilities:
+  #     context: 262144
+  #   cmd: >
+  #     ${unbiased-strata}
+  #     --model /home/user/projects/ai/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
+  #     --pack /home/user/projects/ai/models/IQ3_S/pack
+  #     --mtp /home/user/projects/ai/models/IQ3_S/mtp-bf16/rt
+  #     --mmproj /home/user/projects/ai/models/IQ3_S/vision/mmproj-Qwen3.8-Flash-Next-BF16.gguf
+  #     --ctx 262144
+  #     --threads 24
+  #     --host 0.0.0.0
+  #     --port ${PORT}

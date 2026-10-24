@@ -77,9 +77,12 @@
       enableSshSupport = true;
     };
   };
-  environment.systemPackages = [
-    pkgs.atuin
-  ];
+  # environment.systemPackages = [
+  #   pkgs.atuin
+  # ];
+  programs.atuin = {
+    enable = true;
+  };
   #Enable zsh completion. Don’t forget to add
   environment.pathsToLink = ["/share/zsh"];
 }

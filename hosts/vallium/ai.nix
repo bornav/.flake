@@ -47,7 +47,8 @@ in
 
     pkgs-custom.penguin-burner
     pkgs-custom.ninfer-4090
-    pkgs-custom.unbiased-strata
+    # pkgs-custom.unbiased-strata
+    pkgs-custom.unbiased-strata2
   ];
   programs.nix-ld = {
     #this here to fix openshell vm driver
