@@ -5,6 +5,7 @@
   inputs,
   host,
   pkgs,
+  pkgs-stable,
   pkgs-unstable,
   pkgs-master,
   pkgs-custom,
@@ -39,13 +40,15 @@ let
 
   # godot wrapper: starts godot-mcp (stdio server, exposed over HTTP via mcp-proxy) when Godot starts, tears it down when Godot exits
   # GODOT_PATH pins the real godot so godot-mcp's own godot calls don't loop back into this wrapper
+  # mcp-proxy is pinned to pkgs-stable (0.10.0): unstable mcp-proxy 0.13.0 requires mcp<2,>=1.27.1
+  # but nixpkgs-unstable python3Packages.mcp is 2.2.0, so its pythonRuntimeDepsCheck fails upstream (broken since nixpkgs-unstable 3ec6363, 2026-10-26)
   godot-with-mcp = pkgs.writeShellScriptBin "godot" ''
     set -u
     UNIT="godot-mcp"
 
     systemd-run --user --collect --unit="$UNIT" \
       --description="Godot MCP server (tied to Godot lifetime)" \
-      ${pkgs.mcp-proxy}/bin/mcp-proxy --host 0.0.0.0 --port 9192 \
+      ${pkgs-stable.mcp-proxy}/bin/mcp-proxy --host 0.0.0.0 --port 9192 \
         -e GODOT_PATH ${pkgs-unstable.godot_4_7}/bin/godot \
         -- ${pkgs-unstable.godot-mcp}/bin/godot-mcp
     echo "godot-mcp: started"
