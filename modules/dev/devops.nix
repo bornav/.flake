@@ -40,6 +40,7 @@ with lib;
       kind
       opentofu
       yaml-language-server  # TODO look into
+      forgejo-cli
       inputs.compose2nix.packages.x86_64-linux.default
       ];
     home-manager = {

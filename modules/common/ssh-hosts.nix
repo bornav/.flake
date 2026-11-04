@@ -189,14 +189,11 @@
         StrictHostKeyChecking no
         # IdentityFile /home/user/.ssh/cdn_key_pwless
         IdentityFile /home/user/.ssh/id_local
-    Host git.icylair.com # gitea
-        HostName git.icylair.com
-        # HostName 2a01:4f8:c012:c800::1
-        Port 22
-        User root
-        IdentitiesOnly yes
-        StrictHostKeyChecking no
-        # IdentityFile /home/user/.ssh/gitea_key
-        IdentityFile /home/user/.ssh/gitea_key
+    Host forgejo.icylair.com
+      HostName forgejo.icylair.com
+      IdentityFile ~/.ssh/git_key_curve
+    Host git.icylair.com
+      HostName git.icylair.com
+      IdentityFile ~/.ssh/git_key_curve
   '';
 }

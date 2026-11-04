@@ -21,6 +21,17 @@ let
 in
 # TODO remove system, only when from all modules it is removed
 {
+  # GPU FP/BF16 unlock for the RTX 4090 (gpu-unlock-ada, GA102/AD102).
+  # Flip to false to disable completely (no kmod, no firmware, no kernel params).
+  # Upstream pins everything to NVIDIA 610.43.03 — see
+  # modules/devices/gpu-unlock/default.nix for the driver-version warning.
+  gpu-unlock = {
+    enable = true;
+    # "all" touches only fully-supported IDs; an exact PCI address is also
+    # possible, e.g. targets = "0000:01:00.0";
+    targets = "all";
+  };
+
   nixpkgs.overlays = [
     inputs.llm-agents.overlays.shared-nixpkgs
   ];
@@ -115,6 +126,15 @@ in
       ExecStart = "${pkgs-custom.dsh}/bin/dsh --profile web --port 9999 --no-auth --host 0.0.0.0";
       Restart = "always";
       RestartSec = "5";
+      # systemd does not expand $PATH inside Environment=, so the extension
+      # is spelled out in full: the stock systemd default PATH first, then
+      # the NixOS system profile appended at the end. This lets dsh (and the
+      # agent processes it spawns) resolve the usual system tools (git, rg,
+      # node, nvidia-smi, ...) from /run/current-system/sw/bin without
+      # shadowing anything earlier in the lookup order.
+      Environment = [
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/run/current-system/sw/bin"
+      ];
       # Termination policy: do not block shutdown — give dsh 10s to exit on
       # SIGTERM, then SIGKILL the whole cgroup (dsh spawns child agent procs).
       TimeoutStopSec = "10";
