@@ -25,14 +25,14 @@
   };
   environment.systemPackages = [
     pkgs.radeontop
-    # pkgs.amd-debug-tools
+    pkgs.amd-debug-tools
     pkgs.nvtopPackages.amd
     # pkgs.llama-cpp-vulkan
     pkgs.llama-cpp-rocm
-    pkgs.opencode
+    # pkgs.opencode
 
     # pkgs.openshell
-    pkgs.pi-coding-agent
+    # pkgs.pi-coding-agent
     pkgs.sqlite
     pkgs.libkrun
     pkgs.libcap
@@ -82,7 +82,7 @@
       programs = {
         opencode = {
           # package = pkgs-master.opencode;
-          enable = true;
+          enable = false;
           web.enable = true;
           web.extraArgs= [
             "--mdns"

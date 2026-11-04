@@ -10,13 +10,11 @@
 #   };
 # in
 {
-  services.journald = {
+  services.journald.settings.Journal = {
     # enable = true;
-    extraConfig = ''
-      ForwardToSyslog=yes
-      MaxRetentionSec=5day
-      SystemMaxUse=500M
-    '';
+    ForwardToSyslog = true;
+    MaxRetentionSec = "5day";
+    SystemMaxUse = "500M";
   };
 
   # Configure rsyslog

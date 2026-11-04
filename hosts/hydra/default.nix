@@ -90,7 +90,6 @@
   #
 
   users.users.root.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEGiVyNsVCk2KAGfCGosJUFig6PyCUwCaEp08p/0IDI7"
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN91mo7ZXDO2c7ISoURrTwX1s/BAuq7LkJxNGjhBHePk"
   ];
   users.users.root.initialPassword = "nixos";
@@ -104,7 +103,6 @@
     ];
     # packages = with pkgs; [];
     openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEGiVyNsVCk2KAGfCGosJUFig6PyCUwCaEp08p/0IDI7"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN91mo7ZXDO2c7ISoURrTwX1s/BAuq7LkJxNGjhBHePk"
     ];
   };
@@ -149,13 +147,15 @@
       "env" = "os,customer";
     };
   };
-  services.journald = {
-    extraConfig = ''
-      SystemMaxUse=50M      # Maximum disk usage for the entire journal
-      SystemMaxFileSize=50M # Maximum size for individual journal files
-      RuntimeMaxUse=50M     # Maximum disk usage for runtime journal
-      MaxRetentionSec=1month # How long to keep journal files
-    '';
+  services.journald.settings.Journal = {
+    # Maximum disk usage for the entire journal
+    SystemMaxUse = "50M";
+    # Maximum size for individual journal files
+    SystemMaxFileSize = "50M";
+    # Maximum disk usage for runtime journal
+    RuntimeMaxUse = "50M";
+    # How long to keep journal files
+    MaxRetentionSec = "1month";
   };
 
   home-manager = {

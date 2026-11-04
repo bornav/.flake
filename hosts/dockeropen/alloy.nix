@@ -136,9 +136,10 @@ in {
     after = ["network.target"];
     # environment = { BEYLA_NETWORK_PRINT_FLOWS = "true";};
     serviceConfig = {
-      ExecStart = "${pkgs-custom.beyla}/bin  /beyla -config /etc/beyla/config.yaml";
+      ExecStart = "${pkgs-custom.beyla}/bin/beyla -config /etc/beyla/config.yaml";
       Restart = "on-failure";
       RestartSec = "5s";
+      TimeoutStopSec = "5s"; # so if it hangs it kills itself in 5s
       RemainAfterExit = true;
     };
     wantedBy = ["multi-user.target"];
