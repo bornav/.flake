@@ -23,9 +23,7 @@
 
     #nixos
     alias nixos_config_update="sudo nh os switch ~/.flake -H $flake_name --ask -R -d=always"
-    #                         "nh os switch ~/.flake -H $flake_name --ask -- --builders ssh://nixbuilder_dockeropen"
     alias nixos_rebuild="~/.flake/rebuild.sh"
-    alias nixos_rebuild_remote="sudo nixos-rebuild switch --flake ~/.flake#dockeropen --use-remote-sudo --target-host nixbuilder_dockeropen"
     # alias nixos_update="sudo nix flake update --flake ~/.flake && nixos_config_update"
     alias nixos_update="sudo nix flake update --flake $FLAKE && nixos_config_update"
     alias nixos_garbage_collection="nix-collect-garbage --delete-older-than 30d && nixos_config_update"

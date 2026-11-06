@@ -7,13 +7,6 @@
 # in
 {
   programs.ssh.extraConfig = ''
-    Host nixbuilder_dockeropen
-        HostName builder1.nix.local.icylair.com
-        Port 22
-        User nixbuilder
-        IdentitiesOnly yes
-        StrictHostKeyChecking no
-        IdentityFile /home/user/.ssh/id_local
     Host dockeropen
         HostName dockeropen.nix.internal
         Port 22

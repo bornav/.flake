@@ -52,20 +52,5 @@ with lib;
       builders-use-substitutes = true
     '';
   })
-  (lib.mkIf (config.builder.builder1.remote) {
-    nix.buildMachines = [ {
-      hostName = "nixbuilder_dockeropen";
-      system = "x86_64-linux";
-      protocol = "ssh-ng";
-      # if the builder supports building for multiple architectures,
-      # replace the previous line by, e.g.
-      # systems = ["x86_64-linux" "aarch64-linux"];
-      maxJobs = 2;
-      speedFactor = 2;
-      supportedFeatures = [ "nixos-test" "benchmark" "big-parallel" "kvm" ];
-      mandatoryFeatures = [ ];
-    }] ;
-    nix.distributedBuilds = true;
-  })
   ];
 }

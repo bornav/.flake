@@ -26,14 +26,3 @@ reboot
 
 `curl -L https://raw.githubusercontent.com/bornav/.flake/main/deployment.sh | sh -s -- --daemon --yes`
 
-`nix run --extra-experimental-features nix-command --extra-experimental-features flakes github:nix-community/nixos-anywhere -- --flake ~/.flake#dockeropen --vm-test`
-
-`nix run github:nix-community/nixos-anywhere -- --flake ~/.flake#dockeropen root@10.2.11.33`
-
-`nix run github:nix-community/nixos-anywhere -- --flake ~/.flake#dockeropen --arg disks '[ "/dev/sda" ]' root@10.2.11.33`  #test
-
-### rebuild remote from local
-`sudo nixos-rebuild switch --flake ~/.flake#dockeropen --target-host nixbuilder_dockeropen`
-
-### build from remote host only
-`sudo nixos-rebuild switch --flake ~/.flake#$flake_name --builders "ssh://nixbuilder_dockeropen" --build-host nixbuilder_dockeropen`
