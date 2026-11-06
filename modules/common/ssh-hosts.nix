@@ -28,13 +28,6 @@
         IdentitiesOnly yes
         StrictHostKeyChecking no
         IdentityFile /home/user/.ssh/id_local
-    Host stealth
-        HostName stealth.local.icylair.com
-        Port 22
-        User user
-        IdentitiesOnly yes
-        StrictHostKeyChecking no
-        IdentityFile /home/user/.ssh/id_local
     Host holo
         HostName holo.local.icylair.com
         Port 22
