@@ -6,6 +6,7 @@
   host,
   pkgs,
   pkgs-unstable,
+  pkgs-stable,
   pkgs-master,
   pkgs-custom,
   ...
@@ -21,16 +22,6 @@ let
 in
 # TODO remove system, only when from all modules it is removed
 {
-  # GPU FP/BF16 unlock for the RTX 4090 (gpu-unlock-ada, GA102/AD102).
-  # Flip to false to disable completely (no kmod, no firmware, no kernel params).
-  # Upstream pins everything to NVIDIA 610.43.03 — see
-  # modules/devices/gpu-unlock/default.nix for the driver-version warning.
-  gpu-unlock = {
-    enable = true;
-    # "all" touches only fully-supported IDs; an exact PCI address is also
-    # possible, e.g. targets = "0000:01:00.0";
-    targets = "all";
-  };
 
   nixpkgs.overlays = [
     inputs.llm-agents.overlays.shared-nixpkgs
@@ -38,7 +29,7 @@ in
 
   environment.systemPackages = [
     pkgs-master.llama-cpp-cuda
-    pkgs.aichat
+    pkgs-stable.aichat
     pkgs.nodejs # for npm and so on
 
     # pkgs-unstable.opencode

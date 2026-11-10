@@ -35,6 +35,20 @@
       #   share = true; #?
       # };
       initContent = ''
+        # bash-paste friendliness (keeps everything else about zsh):
+        # - allow `# comment` on pasted interactive lines
+        setopt INTERACTIVE_COMMENTS
+        # - unmatched globs like `?` or `*.bak` are passed through literally
+        #   instead of aborting with "zsh: no matches found" (bash behaviour)
+        unsetopt NOMATCH
+        # - don't expand leading `=cmd` to the path of cmd (`echo ===`)
+        unsetopt EQUALS
+        # - oh-my-zsh turns EXTENDED_GLOB on; turn it back off so `^ ~ #`
+        #   are not special glob characters in pasted text
+        unsetopt EXTENDED_GLOB
+        # - keep backtick quoting off (default, but explicit so plugins can't flip it)
+        unsetopt RC_QUOTES
+
         source ~/.config/zsh/.zsh_binds
         source ~/.config/zsh/.zsh_exports
         source ~/.config/zsh/.zsh_aliases
