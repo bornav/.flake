@@ -905,11 +905,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1794081751,
-        "narHash": "sha256-RDZNCLBurvuR/TTkdgIlZU0wUDfnNc/vjQh6ZN78pFc=",
+        "lastModified": 1794434131,
+        "narHash": "sha256-1kGHC9o7EwL/fYT7fC94ik2+ykYnHdGLySpuWlwgis0=",
         "ref": "refs/heads/master",
-        "rev": "ab7afbe942266b15432e233328b8d53eaacb8460",
-        "revCount": 55,
+        "rev": "57ebdf5cf45469ff2c460d92bf51cf129660089e",
+        "revCount": 56,
         "type": "git",
         "url": "https://forgejo.icylair.com/bornav/nixpkgs-local"
       },

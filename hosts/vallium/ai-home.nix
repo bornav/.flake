@@ -10,7 +10,7 @@
   programs = {
     opencode = {
       package = pkgs.llm-agents.opencode;
-      enable = true;
+      enable = false;
       web.enable = true;
       web.extraArgs= [
         "--mdns"
