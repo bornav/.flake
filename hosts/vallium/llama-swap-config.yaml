@@ -34,7 +34,7 @@ models:
       context: 102032
     cmd: >
       ${ninfer}
-      /home/user/projects/ai/models/qwen3_8_27b.ninfer
+      /home/user/projects/ai/models/ninfer/v2/qwen3_8_27b.ninfer
       --model-id Qwen3.8-ninfer
       --host 0.0.0.0
       --port ${PORT}
@@ -55,7 +55,7 @@ models:
       context: 200704
     cmd: >
       ${ninfer}
-      /home/user/projects/ai/models/qwen3_8_27b.ninfer
+      /home/user/projects/ai/models/ninfer/v2/qwen3_8_27b.ninfer
       --model-id Qwen3.8-ninfer196
       --host 0.0.0.0
       --port ${PORT}
