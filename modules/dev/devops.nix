@@ -40,8 +40,8 @@ with lib;
       kind
       opentofu
       yaml-language-server  # TODO look into
-      forgejo-cli
-      inputs.compose2nix.packages.x86_64-linux.default
+      forgejo-cli #forgejo cli
+      gh # github cli
       ];
     home-manager = {
       backupFileExtension = "backup";

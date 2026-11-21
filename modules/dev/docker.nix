@@ -15,7 +15,6 @@ with lib;
     virtualisation.containerd.enable = true;
     environment.systemPackages = [
         pkgs.docker-buildx
-        # compose2nix.packages.x86_64-linux.default
       ];
     users.users.${host.vars.user}.extraGroups = ["docker"]; # TODO make it so it appends the docker and not overwrite
 

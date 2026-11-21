@@ -1,7 +1,7 @@
 {
   description = "A very basic flake";
   inputs = {
-    nixpkgs-local.url = "git+https://forgejo.icylair.com/bornav/nixpkgs-local";
+    nixpkgs-local.url = "git+https://git.icylair.com/bornav/nixpkgs-local";
     # nixpkgs-local.url = "git+file:////home/user/git/nixpkgs-local";
     nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable"; # Unstable Nix Packages
@@ -19,8 +19,6 @@
     nur.inputs.nixpkgs.follows = "nixpkgs-unstable";
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs-unstable";
-    compose2nix.url = "github:aksiksi/compose2nix";
-    compose2nix.inputs.nixpkgs.follows = "nixpkgs-unstable";
     wirenix.url = "sourcehut:~msalerno/wirenix";
     wirenix.inputs.nixpkgs.follows = "nixpkgs-unstable";
     nixos-facter-modules.url = "github:numtide/nixos-facter-modules";

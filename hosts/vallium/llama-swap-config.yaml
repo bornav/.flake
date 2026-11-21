@@ -94,6 +94,52 @@ models:
          --kv int8
          --kv-grow
          --vram-reserve-mib 832
+  # Unsloth UD-IQ4_XS at revision 38bb39e - the smallest Q4 of
+  # unsloth/Qwen3.8-Flash-Next-GGUF, pinned to the revision the engine validates.
+  # Unsloth re-quantized the repo on 2026-11-13 and the current `main` UD-IQ4_XS
+  # puts Q5_0 in 32% of the expert bytes, which tools/strata_inspect.py refuses
+  # ("a quantization no file PolyStrata runs uses"); 38bb39e is the set whose
+  # verdict is "known". Do not repoint the paths at a re-download from `main`.
+  # Same strata engine as iq3_s_v; differences from that entry, and why:
+  # - three shards, shard 1 is metadata only (0 tensors); iq_pack.py and the
+  #   engine find shards 2-3 from shard 1's name, so --native names shard 1 only.
+  # - --ple-gguf = shard 2: it holds per_layer_token_embd.weight (IQ4_NL,
+  #   26.8 GiB), exactly as IQ3_S's shard 2 does. The engine resolves it by name
+  #   without the flag, but spelling it out is free insurance and self-documenting.
+  # - --ple-io direct, not ram: IQ3_S pins the whole PLE table in RAM next to
+  #   50.3 GiB of experts; UD-IQ4_XS adds 55.4 GiB of experts, so pinning
+  #   26.8 GiB of PLE on top of that risks the allocation. direct reads the
+  #   table from SSD without RAM/file-cache and is the engine's default. If a
+  #   run shows the PLE reads to be the bottleneck, --ple-io ram is the IQ3_S
+  #   behaviour to try.
+  # - the pack is built with iq_pack.py --compat-bf16 (Unsloth stores ~195 small
+  #   projections Q8_0 where the engine wants BF16) and WITHOUT experts.bin; the
+  #   experts are read from the GGUFs in place. See README.md in that folder.
+  # - the mtp/ and vision/ directories are the base model's, reused byte for byte
+  #   from IQ3_S/new (the draft head and the BF16 projector are quant-independent).
+  Qwen3.8-flash-next-iq4_xs_v:
+    capabilities:
+      context: 262144
+    cmd: >
+      ${unbiased-strata}
+      --engine strata
+      --model /home/user/projects/ai/models/IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf
+      --mmproj /home/user/projects/ai/models/IQ4_XS/vision/mmproj-Qwen3.8-Flash-Next-BF16.gguf
+      --image-min-tokens 1024 --image-max-tokens 1024
+      --host 0.0.0.0 --port ${PORT}
+      -- --pack /home/user/projects/ai/models/IQ4_XS/pack
+         --native /home/user/projects/ai/models/IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf
+         --ple-gguf /home/user/projects/ai/models/IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00002-of-00003.gguf
+         --spec 4 --spec-min-p 0.5 --prefill auto
+         --expert-profile /home/user/projects/ai/models/IQ4_XS/pack/expert-profile.bin
+         --expert-cache auto
+         --mtp /home/user/projects/ai/models/IQ4_XS/mtp-bf16/rt
+         --vision --max-context 262144
+         --ple-io direct
+         --pool-workers 15
+         --kv int8
+         --kv-grow
+         --vram-reserve-mib 832
   # Qwen3.8-flash-next-iq3_s_low:
   #   capabilities:
   #     context: 262144
