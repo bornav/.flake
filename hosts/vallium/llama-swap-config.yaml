@@ -28,6 +28,15 @@ macros:
     /run/current-system/sw/bin/ninfer-serve
   "unbiased-strata": >
     /run/current-system/sw/bin/unbiased-strata
+  # Adamant (the Basalt fork; binaries are still named `basalt`). `basalt serve
+  # PACK.basalt` execs <install_root>/.venv/bin/python -> `python -m serve.server`,
+  # so the macro names the `serve` subcommand and everything after it is a server
+  # option or an engine flag (the server passes engine flags through in order).
+  "basalt": >
+    /run/current-system/sw/bin/basalt serve
+  # RustingStrata: one Rust binary, `serve` is the OpenAI/Anthropic server.
+  "rustingstrata": >
+    /run/current-system/sw/bin/rustingstrata serve
 models:
   Qwen3.8-ninfer:
     capabilities:
@@ -140,6 +149,64 @@ models:
          --kv int8
          --kv-grow
          --vram-reserve-mib 832
+  # ---- Adamant (the Basalt fork, `basalt serve`) ------------------------------
+  # pkgs-custom.adamant 0.2.1 = Basalt 0.2.1 ported to Ada (sm_89, the 4090 here)
+  # and Ampere; it reads `.basalt` packs, format version 2 only. Pack expected at:
+  #   /home/user/projects/ai/models/BASALT/Qwen3.8-FN-GSQ-RCO-IQ3_S.basalt
+  # from huggingface.co/willfalco/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-Basalt - the
+  # ISTA-DASLab GSQ-RCO IQ3_S GGUF (the same bytes as ../IQ3_S/) copied byte for
+  # byte, plus the tuned MTP drafter and the vision projector. That repo also has
+  # -Q8NG.basalt (105.5 GiB): the n-gram table as Q8_0 instead of IQ4_NL, lower
+  # KLD, same speed, +24 GiB of disk.
+  # Verified before this entry was written: `basalt serve --mock-engine` answers
+  # /v1/models and /health 200, and `basalt serve /tmp/fake.basalt` reaches the
+  # pack validator (the .venv python wiring in the pkgs-custom build works). The
+  # real CUDA path is still unexercised by that build - its build host had no GPU.
+  # The pack header was range-read from HF: magic BASALTMF, version 2, 18
+  # sections, 87,643,882,552 bytes - Adamant 0.2.1 requires version 2.
+  # `--host 0.0.0.0` without `--api-key` is what the other entries do; basalt
+  # prints a warning about it. `--vision dynamic` keeps image support with no
+  # standing VRAM (0.85 GiB pinned RAM while encoding). Upstream's Ada numbers
+  # for this pack: all experts in 17.4 GiB VRAM + 29.4 GiB page-locked RAM.
+  Qwen3.8-flash-next-iq3_s_basalt:
+    capabilities:
+      context: 262144
+    cmd: >
+      ${basalt}
+      /home/user/projects/ai/models/BASALT/Qwen3.8-FN-GSQ-RCO-IQ3_S.basalt
+      --host 0.0.0.0 --port ${PORT}
+      --max-context 262144
+      --kv int8
+      --vision dynamic
+      --ram-reserve-mib 8192
+  # ---- RustingStrata ----------------------------------------------------------
+  # pkgs-custom.rustingstrata 1.4.1, pure Rust, reads the GGUF shards directly:
+  # pass shard 1 and it finds shard 2 beside it (the same two files the strata
+  # entry uses - no conversion, no pack). CUDA kernels compile at first use via
+  # NVRTC (~15 s, cached under ~/.cache/rusting_strata); the package wrapper puts
+  # libnvrtc + libvulkan on LD_LIBRARY_PATH, so no environment setup is needed.
+  # `--gpu` picks CUDA when the driver loads, else Vulkan.
+  # --mtp-model wants unsloth's shared draft head (2.60 GiB, the recommended one;
+  # it borrows the embedding + output head from the target):
+  #   hf download unsloth/Qwen3.8-Flash-Next-GGUF MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf \
+  #     --revision 38bb39ee97821de2c9009abb7e93950eec396e66 \
+  #     --local-dir /home/user/projects/ai/models/MTP
+  # that is the revision this machine's IQ4_XS download pins; the head is
+  # quant-independent, so it serves the IQ3_S target too. Without it there is
+  # simply no drafting. `--ctx` is the KV size, so 262144 is a big allocation;
+  # drop it to 65536 on a busy machine. Run `rustingstrata calibrate --model
+  # <shard1> --gpu --mtp-model <head>` once: it writes
+  # ~/.cache/rusting_strata/strata-*.json and later runs read it.
+  Qwen3.8-flash-next-iq3_s_rs:
+    capabilities:
+      context: 262144
+    cmd: >
+      ${rustingstrata}
+      --model /home/user/projects/ai/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
+      --mtp-model /home/user/projects/ai/models/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf
+      --mmproj /home/user/projects/ai/models/IQ3_S/new/vision/mmproj-Qwen3.8-Flash-Next-BF16.gguf
+      --gpu --ctx 262144 --kv q8 --vram-margin 256
+      --addr 0.0.0.0:${PORT}
   # Qwen3.8-flash-next-iq3_s_low:
   #   capabilities:
   #     context: 262144

@@ -49,8 +49,9 @@ in
 
     pkgs-custom.penguin-burner
     pkgs-custom.ninfer-4090
-    # pkgs-custom.unbiased-strata
-    pkgs-custom.unbiased-strata2
+    pkgs-custom.unbiased-strata
+    pkgs-custom.adamant
+    pkgs-custom.rustingstrata
   ];
   programs.nix-ld = {
     #this here to fix openshell vm driver
@@ -79,6 +80,12 @@ in
       ExecStart = "${pkgs.llama-swap}/bin/llama-swap -config /home/${host.vars.user}/.config/llama-swap/config.yaml --listen 0.0.0.0:10001 -watch-config";
       Restart = "always";
       RestartSec = "5";
+      # The security.pam.loginLimits entry below gives interactive sessions
+      # memlock=unlimited, but systemd units never go through PAM: without this
+      # this unit runs with the 8 MiB default, which is what basalt (Adamant)
+      # needs to page-lock the ~29 GiB of experts it keeps in RAM, and what CUDA
+      # pinned transfers want.
+      LimitMEMLOCK = "infinity";
       StandardOutput = "journal";
       StandardError = "journal";
     };
