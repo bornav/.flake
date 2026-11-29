@@ -20,6 +20,13 @@
 # in
 with lib; {
   config = mkIf (config.games.applications.enable) {
+    services.sunshine = {
+     enable = true;
+     openFirewall = true;
+     autoStart = false;
+     capSysAdmin = true;
+    };
+
     environment.systemPackages = [
       # airshipper
       # heroic-unwrapped

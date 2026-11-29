@@ -61,6 +61,7 @@
       dbus # TODO test
       # dbus-broker
       iperf3
+      lsof
     ];
   };
   programs.mtr.enable = true;
