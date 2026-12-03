@@ -3,7 +3,7 @@
   inputs = {
     nixpkgs-local.url = "git+https://git.icylair.com/bornav/nixpkgs-local";
     # nixpkgs-local.url = "git+file:////home/user/git/nixpkgs-local";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable"; # Unstable Nix Packages
     nixpkgs-unstable-small.url = "github:nixos/nixpkgs/nixos-unstable-small";
     nixpkgs-master.url = "github:nixos/nixpkgs/master";

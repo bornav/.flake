@@ -26,7 +26,7 @@
       .././modules
     ];
   };
-  zbook-max395 = inputs.nixpkgs-unstable.lib.nixosSystem {
+  zbook-max395 = inputs.nixpkgs-stable.lib.nixosSystem {
     system = "x86_64-linux";
     specialArgs = {
       inherit vars inputs;
