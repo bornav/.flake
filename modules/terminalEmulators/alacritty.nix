@@ -86,11 +86,19 @@ in {
     # case-sensitive) makes it launch `alacritty` with CWD = the folder
     # (CommandLauncherJob sets the process working dir, and alacritty inherits
     # CWD for its shell).
-    # TODO: the menu entry currently shows NO icon. Dolphin resolves it as
-    # QIcon::fromTheme(KDesktopFile("Alacritty.desktop").readIcon()) -> "Alacritty",
-    # but that icon name only exists in hicolor (scalable/apps/Alacritty.svg)
-    # and Papirus — Breeze has no Alacritty icon and the hicolor fallback
-    # lookup comes up empty, so the entry renders with an empty icon slot.
+    # Icon: Dolphin resolves the menu icon as
+    # QIcon::fromTheme(KDesktopFile("Alacritty.desktop").readIcon()) -> "Alacritty".
+    # That name only exists in hicolor (scalable/apps/Alacritty.svg) and
+    # Papirus, and the hicolor fallback lookup comes up empty here, so the
+    # entry rendered with an empty icon slot. Fix: drop the SVG into the
+    # active Breeze theme via xdg.dataFile below — user icon dirs are merged
+    # with system themes, and breeze-dark inherits from breeze, so one copy
+    # covers both. Breeze dirs are Type=Fixed/Scalable per size; apps/48 is
+    # the Scalable "application icons only" dir, so the 64x64 SVG scales to
+    # whatever size the menu asks for. Note: Breeze themes have
+    # FollowsColorScheme=true, but that recoloring only rewrites SVGs using
+    # the "current-color-scheme" stylesheet + currentColor, which the
+    # Alacritty SVG does not — so it keeps its full colors.
     home.activation.kde-terminal-service = lib.mkIf config.programs.alacritty.enable (
       lib.hm.dag.entryAfter [
         "writeBoundary"
@@ -98,5 +106,9 @@ in {
         ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file "$HOME/.config/kdeglobals" --group General --key TerminalService Alacritty.desktop
       ''
     );
+
+    xdg.dataFile."icons/breeze/apps/48/Alacritty.svg" = lib.mkIf config.programs.alacritty.enable {
+      source = "${pkgs.alacritty}/share/icons/hicolor/scalable/apps/Alacritty.svg";
+    };
   };
 }
