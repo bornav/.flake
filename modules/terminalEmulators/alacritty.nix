@@ -13,7 +13,7 @@ in {
     pkgs.alacritty-theme
   ];
 
-  home-manager.users.${vars.user} = {
+  home-manager.users.${vars.user} = {config, pkgs, lib, ...}: {
     programs.alacritty = {
       enable = true;
       settings = {
@@ -75,5 +75,28 @@ in {
         };
       };
     };
+
+    # Dolphin's "Open Terminal Here" (Alt+Shift+F4) is NOT provided by the
+    # terminal emulator package — it is a built-in Dolphin action
+    # (dolphinmainwindow.cpp: open_terminal_here) that launches the terminal
+    # via KIO::KTerminalLauncherJob. That job reads [General] TerminalService
+    # from kdeglobals and falls back to org.kde.konsole when it is unset —
+    # which is why the entry looked konsole-ish and never used alacritty.
+    # Pointing it at Alacritty.desktop (exact filename — the sycoca lookup is
+    # case-sensitive) makes it launch `alacritty` with CWD = the folder
+    # (CommandLauncherJob sets the process working dir, and alacritty inherits
+    # CWD for its shell).
+    # TODO: the menu entry currently shows NO icon. Dolphin resolves it as
+    # QIcon::fromTheme(KDesktopFile("Alacritty.desktop").readIcon()) -> "Alacritty",
+    # but that icon name only exists in hicolor (scalable/apps/Alacritty.svg)
+    # and Papirus — Breeze has no Alacritty icon and the hicolor fallback
+    # lookup comes up empty, so the entry renders with an empty icon slot.
+    home.activation.kde-terminal-service = lib.mkIf config.programs.alacritty.enable (
+      lib.hm.dag.entryAfter [
+        "writeBoundary"
+      ] ''
+        ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file "$HOME/.config/kdeglobals" --group General --key TerminalService Alacritty.desktop
+      ''
+    );
   };
 }
