@@ -16,14 +16,16 @@ with lib;
   config = lib.mkMerge [
 
     (lib.mkIf (config.storagefs.share.vega_nfs) {
-      fileSystems."/home/${vars.user}/.share/vega_nfs" = {#truenas nfs storage
+      # fileSystems."/home/${vars.user}/.share/vega_nfs" = {#truenas nfs storage
+      fileSystems."/mnt/share/vega_nfs" = {#truenas nfs storage
         device = "10.1.10.200:/mnt/vega";
         fsType = "nfs";
         options = [ "soft" "timeo=50" "x-systemd.automount" "noauto" "x-systemd.device-timeout=5s" "x-systemd.mount-timeout=5s"];
       };
     })
     (lib.mkIf (config.storagefs.share.vega_smb) {
-    fileSystems."/home/${vars.user}/.share/vega" = { #truenas smb storage
+    # fileSystems."/home/${vars.user}/.share/vega" = { #truenas smb storage
+    fileSystems."/mnt/share/vega" = { #truenas smb storage
       device = "//10.2.11.200/vega";
       fsType = "cifs";
       options = let

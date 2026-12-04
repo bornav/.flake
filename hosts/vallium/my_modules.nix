@@ -1,4 +1,4 @@
-{lib, ...}: {
+{lib, pkgs, ...}: {
   # gnome.enable = lib.mkDefault true;
   plasma.enable = lib.mkDefault true;
   # hyprland.enable = lib.mkForce false;
@@ -11,6 +11,24 @@
   games.applications.enable = true;
   rar.enable = true;
   thorium.enable = true;
+  # NVIDIA + Wayland + Chromium >=151: HEVC/AV1 frames (software-decoded,
+  # since Chromium skips nvidia-drm for VA-API) composite to a black picture
+  # with audio still playing. Upstream ANGLE-GLES regression, repros on stock
+  # Chrome too — see brave-browser#57974 and Alex313031/thorium#1271.
+  # Workarounds tested on M158: --use-gl=egl and --use-angle=vulkan do restore
+  # video but make scrolling laggy / drop frames (same complaint upstream),
+  # --disable-gpu-compositing fixes video but costs compositor GPU work too.
+  # So: pinned to the last release before the regression, and re-test on each
+  # Thorium bump whether upstream has fixed the render path.
+  thorium.package = old: {
+    version = "150.0.7871.47";
+    src = pkgs.fetchurl {
+      url = "https://github.com/gz83/thorium/releases/download/M150.0.7871.47/thorium-browser_150.0.7871.47_AVX2.deb";
+      hash = "sha256-Hbm11HUcTCGEY13o++HJo8aQ8u9kwYMs+SKX8ChSH/M=";
+    };
+  };
+  # Alternative worth revisiting if the pin ever becomes untenable:
+  #   thorium.extraFlags = [ "--use-angle=vulkan" ];
   wg-home.enable = false;
   ai.enable = true;
   docker.enable = true;
