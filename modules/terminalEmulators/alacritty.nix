@@ -87,18 +87,26 @@ in {
     # (CommandLauncherJob sets the process working dir, and alacritty inherits
     # CWD for its shell).
     # Icon: Dolphin resolves the menu icon as
-    # QIcon::fromTheme(KDesktopFile("Alacritty.desktop").readIcon()) -> "Alacritty".
-    # That name only exists in hicolor (scalable/apps/Alacritty.svg) and
-    # Papirus, and the hicolor fallback lookup comes up empty here, so the
-    # entry rendered with an empty icon slot. Fix: drop the SVG into the
-    # active Breeze theme via xdg.dataFile below — user icon dirs are merged
-    # with system themes, and breeze-dark inherits from breeze, so one copy
-    # covers both. Breeze dirs are Type=Fixed/Scalable per size; apps/48 is
-    # the Scalable "application icons only" dir, so the 64x64 SVG scales to
-    # whatever size the menu asks for. Note: Breeze themes have
-    # FollowsColorScheme=true, but that recoloring only rewrites SVGs using
-    # the "current-color-scheme" stylesheet + currentColor, which the
-    # Alacritty SVG does not — so it keeps its full colors.
+    # QIcon::fromTheme(KDesktopFile("Alacritty.desktop").readIcon()). Two
+    # independent lookups must succeed, and both were failing:
+    # 1. KDesktopFile("Alacritty.desktop") is a case-sensitive XDG lookup in
+    #    ~/.local/share/applications + $XDG_DATA_DIRS/applications. This
+    #    session's XDG_DATA_DIRS does not include the system profile (the
+    #    icon-loader debug log probes individual store dirs only, never
+    #    /run/current-system/sw/share), so the profile's desktop file was
+    #    invisible: readIcon() returned "" and the log shows `Finding icon
+    #    ""` — an empty name can never match any theme. Fix: ship the
+    #    desktop file in ~/.local/share/applications via xdg.dataFile below.
+    #    (Launching still worked because that goes through sycoca/KService,
+    #    a prebuilt cache that does know the profile copy.)
+    # 2. The resulting icon name "Alacritty" must exist in the active theme
+    #    chain (breeze-dark -> breeze -> hicolor). Qt merges every
+    #    <searchpath>/breeze dir into one theme even without a user
+    #    index.theme, so one SVG in ~/.local/share/icons/breeze/apps/48 —
+    #    breeze's Scalable application-icons dir — covers both themes and
+    #    every menu size. (Breeze has FollowsColorScheme=true, but that only
+    #    recolors SVGs using the current-color-scheme stylesheet, which the
+    #    Alacritty SVG does not use — it keeps its full colors.)
     home.activation.kde-terminal-service = lib.mkIf config.programs.alacritty.enable (
       lib.hm.dag.entryAfter [
         "writeBoundary"
@@ -109,6 +117,10 @@ in {
 
     xdg.dataFile."icons/breeze/apps/48/Alacritty.svg" = lib.mkIf config.programs.alacritty.enable {
       source = "${pkgs.alacritty}/share/icons/hicolor/scalable/apps/Alacritty.svg";
+    };
+
+    xdg.dataFile."applications/Alacritty.desktop" = lib.mkIf config.programs.alacritty.enable {
+      source = "${pkgs.alacritty}/share/applications/Alacritty.desktop";
     };
   };
 }
