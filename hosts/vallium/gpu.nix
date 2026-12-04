@@ -139,7 +139,7 @@
   # };
   #
   environment.systemPackages = [
-    pkgs.nvtopPackages.nvidia
+    pkgs.nvtop
     # pkgs.egl-wayland # TODO look into removing
   ];
 }
