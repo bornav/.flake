@@ -14,26 +14,16 @@ in
         type = types.bool;
         default = false;
       };
-      # Optional overrideAttrs fn applied to pkgs-custom.thorium, on top of the
-      # commandLineArgs override below — lets one host pin another version/src
-      # without touching the shared package in nixpkgs-local. null = package default.
-      # version alone is not enough: the deb URL is interpolated from version at
-      # package-eval time, so src must be overridden together with it.
-      package = mkOption {
-        type = types.raw;
-        default = null;
-        example = literalExpression "old: { version = \"150.0.7871.47\"; src = pkgs.fetchurl { ... }; }";
-        description = "overrideAttrs function applied to pkgs-custom.thorium, or null for the package default.";
-      };
       # Per-host extra Chromium flags, appended after thorium-flags_dot_conf
-      # (Chromium: later switch occurrence wins). For GPU/workaround flags
-      # that are host-specific — e.g. the NVIDIA+Wayland ANGLE-GLES video
-      # black-screen fix (--use-gl=egl, see alex313031/thorium#1271 and
-      # brave-browser#57974) must not be pushed to the AMD host.
+      # (Chromium: later switch occurrence wins, and these land last in the
+      # wrapper). For GPU/workaround flags that are host-specific — e.g. the
+      # NVIDIA+Wayland 10-bit video black-screen workaround
+      # (--disable-gpu-memory-buffer-video-frames, see chromium-review 8791401
+      # and brave-browser#57885) must not be pushed to the AMD host.
       extraFlags = mkOption {
         type = types.listOf types.str;
         default = [ ];
-        example = literalExpression ''[ "--use-gl=egl" ]'';
+        example = literalExpression ''[ "--disable-gpu-memory-buffer-video-frames" ]'';
         description = "Additional Chromium command-line flags appended after thorium-flags_dot_conf.";
       };
     };
@@ -46,10 +36,7 @@ in
           + optionalString (config.thorium.extraFlags != [ ])
               (" " + strings.concatStringsSep " " config.thorium.extraFlags);
     in [
-        (let thorium-pkg = pkgs-custom.thorium.override { commandLineArgs = thorium-flags; };
-         in if config.thorium.package == null
-            then thorium-pkg
-            else thorium-pkg.overrideAttrs config.thorium.package)
+        (pkgs-custom.thorium.override { commandLineArgs = thorium-flags; })
     ];
     home-manager.users.${vars.user} = {
         xdg.mimeApps.defaultApplications."text/html" = "thorium-browser.desktop";

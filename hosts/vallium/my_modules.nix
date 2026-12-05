@@ -11,24 +11,26 @@
   games.applications.enable = true;
   rar.enable = true;
   thorium.enable = true;
-  # NVIDIA + Wayland + Chromium >=151: HEVC/AV1 frames (software-decoded,
-  # since Chromium skips nvidia-drm for VA-API) composite to a black picture
-  # with audio still playing. Upstream ANGLE-GLES regression, repros on stock
-  # Chrome too — see brave-browser#57974 and Alex313031/thorium#1271.
-  # Workarounds tested on M158: --use-gl=egl and --use-angle=vulkan do restore
-  # video but make scrolling laggy / drop frames (same complaint upstream),
-  # --disable-gpu-compositing fixes video but costs compositor GPU work too.
-  # So: pinned to the last release before the regression, and re-test on each
-  # Thorium bump whether upstream has fixed the render path.
-  thorium.package = old: {
-    version = "150.0.7871.47";
-    src = pkgs.fetchurl {
-      url = "https://github.com/gz83/thorium/releases/download/M150.0.7871.47/thorium-browser_150.0.7871.47_AVX2.deb";
-      hash = "sha256-Hbm11HUcTCGEY13o++HJo8aQ8u9kwYMs+SKX8ChSH/M=";
-    };
-  };
-  # Alternative worth revisiting if the pin ever becomes untenable:
-  #   thorium.extraFlags = [ "--use-angle=vulkan" ];
+  # NVIDIA + Wayland + Chromium >=151: 10-bit video (HEVC Main 10, and AV1/VP9
+  # 10-bit) renders black with audio intact; 8-bit is fine. Root cause is
+  # upstream, not ANGLE and not VA-API: regression commit bb1213dee (landed
+  # 151.0.7896.0) makes VideoFrameOutputFormat() pick XB30 for 10-bit, i.e.
+  # CPU-written LINEAR dma-bufs, but NVIDIA reports (ABGR2101010, LINEAR) as
+  # external_only, so sampling them as GL_TEXTURE_2D yields black.
+  # Fixed upstream by CL 8791401 (merged 2026-11-23), which falls back to YV12
+  # when the driver reports ABGR2101010+LINEAR dma-bufs as external-only.
+  # Verified by grep across branch-heads: absent in 8133/8160, present in 8186
+  # => first ships in Chromium 160.0.8186.x, no backport to 151-159.
+  # Reports: 551668260, 565711355; also brave-browser#57885/#58186/#58213,
+  # Alex313031/thorium#1271.
+  # Until Thorium ships 160: keep the newest release and disable the
+  # GPU-memory-buffer path for video frames only, so 10-bit frames are copied
+  # through shared memory instead of being imported as dma-bufs. Keeps GPU compositing, so
+  # scrolling stays smooth (unlike --use-gl=egl / --use-angle=vulkan, which do
+  # fix video but add lag/jank, and unlike --disable-gpu-compositing).
+  # Re-test on each Thorium bump and remove once it is based on Chromium 160
+  # with branch >= 8186 (M158 and M159 both still carry the bug).
+  thorium.extraFlags = [ "--disable-gpu-memory-buffer-video-frames" ];
   wg-home.enable = false;
   ai.enable = true;
   docker.enable = true;
