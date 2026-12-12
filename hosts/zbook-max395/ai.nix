@@ -8,6 +8,7 @@
   pkgs-unstable,
   pkgs-master,
   pkgs-custom,
+  pkgs-unstable-small,
   ...
 }:
 # TODO remove system, only when from all modules it is removed
@@ -28,7 +29,7 @@
     pkgs.amd-debug-tools
     pkgs.nvtopPackages.amd
     # pkgs.llama-cpp-vulkan
-    pkgs.llama-cpp-rocm
+    pkgs-unstable-small.llama-cpp-rocm
     # pkgs.opencode
 
     # pkgs.openshell

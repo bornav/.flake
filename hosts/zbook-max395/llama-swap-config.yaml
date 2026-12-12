@@ -12,6 +12,28 @@ macros:
     --cache-type-k q8_0
     --cache-type-v q8_0
     --metrics
+  # Tuned for the Ryzen AI Max+ 395 / Radeon 8060S (gfx1151, Strix Halo).
+  # This chip has NO dedicated VRAM: the iGPU's "VRAM" is the GTT carve-out of
+  # the same LPDDR5X, and llama.cpp reports it as `Total VRAM: 56320 MiB`. So
+  # keeping experts in host RAM saves nothing -- it only costs tensor cores.
+  # The Dec 8 OOM was NOT caused by full offload; it was -c 262144 with Flash
+  # Attention left off, which put a huge fp16 KV pool in GTT on top of the
+  # weights. Measured, cold, same model, serialized runs:
+  #   -ngl all -fa on -c 131072 : pp 753 tok/s, decode ~60 w/ MTP, 25.9 GB GTT, ~7 GiB free
+  #   -ngl all -fa on -c 262144 : pp 806 tok/s, decode ~44 w/ MTP, 28.6 GB GTT, ~4 GiB free
+  #   -ncmoe 20     -c 131072   : pp 688 tok/s, decode ~34 w/ MTP, 16.8 GB GTT, ~6.7 GiB free
+  # ctx 131072 keeps ~7 GiB free for the desktop; 262144 loads but leaves ~4 GiB.
+  "latest-llama-strix": >
+    /run/current-system/sw/bin/llama-server
+    --host 0.0.0.0
+    --port ${PORT}
+    --jinja
+    --cache-type-k q8_0
+    --cache-type-v q8_0
+    --metrics
+    -ngl all
+    --flash-attn on
+    --parallel 1
 
 models:
   Gemma4-31B:
@@ -124,3 +146,16 @@ models:
         --repeat-penalty 1.0
         --spec-type draft-mtp
         --spec-draft-n-max 4
+  Qwen4-35B-mtp-coding-fast:
+      cmd: >
+        ${latest-llama-strix}
+        -hf unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M
+        -c 131072
+        --temp 1.0
+        --top-p 0.95
+        --top-k 20
+        --min-p 0.0
+        --presence-penalty 0.0
+        --repeat-penalty 1.0
+        --spec-type draft-mtp
+        --spec-draft-n-max 2

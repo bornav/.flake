@@ -20,6 +20,7 @@
 # in
 with lib; {
   config = mkIf (config.games.applications.enable) {
+    programs.moonlight-qt.enable = true;
     services.sunshine = {
      enable = true;
      openFirewall = true;

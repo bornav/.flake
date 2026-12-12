@@ -276,6 +276,7 @@
   services.fwupd.enable = lib.mkForce false; # firmware upgrade tool
 
   services.netbird.enable = true;
+  services.netbird.package = pkgs-unstable.netbird;
 
   # networking.resolvconf.enable = false;
 

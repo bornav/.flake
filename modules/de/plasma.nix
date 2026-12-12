@@ -25,18 +25,10 @@ with lib;
     };
   };
   config = mkIf (config.plasma.enable) {
-    services.xserver.enable = true;
-    # services.xserver.displayManager.gdm.enable = lib.mkForce false;
-    services.displayManager.plasma-login-manager.enable = true;
     services.displayManager.sddm.enable = false;
     services.displayManager.sddm.wayland.enable = false;
-    services.desktopManager.plasma6 = {
-      enable = true;
-      # enableQt5Integration = lib.mkForce false; # true by default
-    };
-    programs.ssh.askPassword = mkForce "${kdePackages.ksshaskpass.out}/bin/ksshaskpass";
-    # services.xserver.displayManager.sddm.enable = lib.mkDefault true;
-    # services.xserver.desktopManager.plasma6.enable = true;
+    services.displayManager.plasma-login-manager.enable = true;
+    services.desktopManager.plasma6.enable = true;
     environment.plasma6.excludePackages = [
       # plasma-browser-integration
       # konsole
@@ -79,9 +71,6 @@ with lib;
         # wayland-utils # Wayland utilities
         # wl-clipboard # Command-line copy/paste utilities for Wayland
       ];
-    };
-    environment.variables = {
-      #   KWIN_DRM_NO_AMS=lib.mkForce "1"; ## allow tearing if enabled in settings
     };
     programs = {
       kdeconnect = {

@@ -88,10 +88,9 @@ with lib; {
       pkgs.mangohud
       pkgs.gamemode
 
-      # pkgs-unstable.wine
-      # pkgs-unstable.wine-wayland
-      # pkgs-unstable.wineWowPackages.unstableFull
-      # pkgs-unstable.winetricks
+      # pkgs.wineWowPackages.unstableFull
+      pkgs.wine-wayland
+      pkgs.winetricks
       pkgs.protontricks
       pkgs.vulkan-tools
       # Extra dependencies
