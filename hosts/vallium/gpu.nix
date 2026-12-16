@@ -80,7 +80,7 @@
       # DXVK_CONFIG = "dxvk.enableDescriptorHeap = True;";
 
       # increase max size to xGB
-      __GL_SHADER_DISK_CACHE_SIZE = 12 * 1024 * 1024 * 1024;
+      __GL_SHADER_DISK_CACHE_SIZE = 24 * 1024 * 1024 * 1024;
 
       # avoid creation of $HOME/.nv dir
       CUDA_CACHE_PATH = "$XDG_CACHE_HOME/nv";
