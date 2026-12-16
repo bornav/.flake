@@ -334,6 +334,12 @@
   # services.netbird.package = pkgs-master.netbird;
   services.netbird.ui.enable = true;
 
+  # Pin netbird to a version newer than nixpkgs has (see overlay file);
+  # netbird-ui inherits the override automatically.
+  nixpkgs.overlays = [
+    (import ../../overlay/netbird-version-override.nix)
+  ];
+
   programs.coolercontrol.enable = true;
 
   nixpkgs.config.allowInsecurePredicate = _: true; # stop stupid insecure warnings, i dont care

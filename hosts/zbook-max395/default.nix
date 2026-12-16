@@ -276,7 +276,11 @@
   services.fwupd.enable = lib.mkForce false; # firmware upgrade tool
 
   services.netbird.enable = true;
-  services.netbird.package = pkgs-unstable.netbird;
+  # netbird version pinned via shared overlay (newer than nixpkgs-stable has);
+  # replaces the old services.netbird.package = pkgs-unstable.netbird; pin
+  nixpkgs.overlays = [
+    (import ../../overlay/netbird-version-override.nix)
+  ];
 
   # networking.resolvconf.enable = false;
 
