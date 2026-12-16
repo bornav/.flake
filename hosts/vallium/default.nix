@@ -38,10 +38,6 @@
     # inputs.nixos-facter-modules.nixosModules.facter{ config.facter.reportPath = ./facter.json; }
     # ./network-shares.nix
     # ../../../modules/custom_pkg/librepods.nix
-    inputs.snapmaker-orca.nixosModules.default
-    {
-      programs.snapmaker-orca.enable = true;
-    }
   ];
   fonts = {
     ## TODO entire block untested if even used, would like to use the Hack font
@@ -50,6 +46,7 @@
     packages = with pkgs; [
       noto-fonts
       noto-fonts-cjk-sans
+      noto-fonts-cjk-serif # snapmaker-orca Preferences dialog needs full CJK coverage (Pango SIGSEGV otherwise)
       noto-fonts-color-emoji
       nerd-fonts.hack
       # (nerdfonts.override { fonts = [ "Hack" ]; })
@@ -168,8 +165,7 @@
       pkgs.scx.full
       # (pkgs-unstable.callPackage ../../modules/custom_pkg/pince/package.nix {})
       pkgs-custom.helium # package moved to nixpkgs-local (pkgs/h/helium/package.nix)
-
-      # (pkgs.callPackage ./snapmaker-orca.nix {inherit (pkgs) orca-slicer;})
+      pkgs-custom.snapmaker-orca # package moved to nixpkgs-local (pkgs/s/snapmaker-orca/package.nix)
 
       # pkgs-master.pciutils # pciutils
       pkgs-unstable.pciutils # pciutils

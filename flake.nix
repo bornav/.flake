@@ -28,8 +28,6 @@
     plasma-manager.inputs.home-manager.follows = "home-manager";
     nix-gaming.url = "github:fufexan/nix-gaming";
     nix-gaming.inputs.nixpkgs.follows = "nixpkgs-unstable";
-    snapmaker-orca.url = "github:chrstnwhlrt/nix-snapmaker-orca";
-    snapmaker-orca.inputs.nixpkgs.follows = "nixpkgs-unstable";
 
     cannonmg.url = "git+file:///home/user/git/cannonmg-4200-setup"; # Canon MG4200 USB printer driver (cnijfilter 3.80 + proot)
 

@@ -7,6 +7,7 @@
   pkgs-unstable,
   pkgs-stable,
   pkgs-master,
+  pkgs-custom,
   ...
 }: {
   imports = [
@@ -23,10 +24,6 @@
     inputs.nixos-hardware.nixosModules.common-cpu-amd-pstate
     inputs.nixos-hardware.nixosModules.common-cpu-amd-zenpower
     inputs.nixos-hardware.nixosModules.common-gpu-amd
-    inputs.snapmaker-orca.nixosModules.default
-    {
-      programs.snapmaker-orca.enable = true;
-    }
 
     # ./disk-config.nix # some disc corruption issues
     ./hardware-configuration.nix
@@ -128,6 +125,7 @@
   environment.systemPackages =
     [
       # pkgs-master.ghostty # do not use till they fix one crashing taking every terminal with it
+      pkgs-custom.snapmaker-orca # package moved to nixpkgs-local (pkgs/s/snapmaker-orca/package.nix)
       #pkgs-unstable.element-desktop
     ]
     ++ (with pkgs; [
@@ -183,6 +181,7 @@
     packages = with pkgs; [
       noto-fonts
       noto-fonts-cjk-sans
+      noto-fonts-cjk-serif # snapmaker-orca Preferences dialog needs full CJK coverage (Pango SIGSEGV otherwise)
       noto-fonts-color-emoji
       nerd-fonts.hack
       # (nerdfonts.override { fonts = [ "Hack" ]; })
