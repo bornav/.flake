@@ -370,12 +370,17 @@ models:
   #   and-decode) - so no lossy flag. --spec 0 turns the drafter off; note
   #   that changes the expert tier's per-layer count (precision doc), so
   #   speed comparisons between the two are not apples to apples.
-  # - --prefill auto: the default, spelled out for parity with the Qwen
-  #   entries. For THIS model the cap is 16,384 rows whatever the blob size
-  #   (docs/models/mistral5.md#prompt-and-decode: chunks "of up to 16,384
-  #   rows"; the 32,768/65,536 big-blob cap in the flag help is the Qwen4exp
-  #   path), and a read of 320 rows or fewer with off-card experts runs as
-  #   decode windows. --prefill-cpu-share 0.6 default, like the others.
+  # - NO --prefill and NO --prefill-cpu-share, unlike the two Qwen entries:
+  #   both are qwen4exp-only flags (data/flags.toml gates them `models =
+  #   ["qwen4exp"]`), and the engine binary REFUSES them for mistral5 - the
+  #   model check fails with "unknown argument: --prefill (requested --kv
+  #   fp8)" and llama-swap's start dies ("no model passed its checks"). The
+  #   engine's own chunking applies instead: reads longer than 320 rows with
+  #   off-card experts (32 with all on-card) go in chunks of up to 16,384
+  #   rows, shorter reads run as decode windows
+  #   (docs/models/mistral5.md#prompt-and-decode). The Flags section of that
+  #   doc is exactly --max-context, --spec and --kv for this model; the
+  #   32,768/65,536 big-blob auto caps in the flag help are the Qwen path.
   # - --expert-cache auto + --pool-workers 15: same as the Qwen entries; the
   #   placement profile is the engine's own data/profiles/mistral5-72x512.prof
   #   (72 blocks x 512 experts), shipped by this package, so like the Qwen
@@ -412,16 +417,23 @@ models:
   #   whole server, the engine's 15 s park + RAM tiers already cover it.
   #   If an abandoned agent turn ever keeps its cells down between llama-
   #   swap's TTLs, add `--conversation-idle-seconds 300`.
-  # Verified before this entry was written (no GPU load from here: the card
-  # is held by the live model that serves this session): every flag below is
-  # in the v0.3.14 binary's --list-flags; the same flag set (512 reserve
-  # included) as a v2 --config file passes `basalt config check` (ok: true);
-  # `basalt serve --mock-engine` answers /health and /v1/models 200 on the
-  # 0.3.14 binary; `basalt doctor` (the /run/current-system/sw/bin wrapper,
-  # which is what llama-swap execs) reports no problems: driver 621.73.04
-  # (CUDA 13.5), GPU 0 RTX 4090 (8.9 = sm_89), cuBLAS 13.2.1 from the
-  # wrapper's LD_LIBRARY_PATH, the .venv python with uv.lock's packages.
-  # The first real mistral5 load is llama-swap's.
+  # How this was checked, and the lesson: `basalt --list-flags` lists every
+  # engine flag for EVERY model, and `basalt config check` only validates
+  # values, not the per-model gate - so both waved through the qwen-only
+  # --prefill. The real gate is the engine binary's own startup parse, driven
+  # by data/flags.toml's `models = [...]` per flag, which --mock-engine never
+  # runs. The first live llama-swap load caught it ("unknown argument:
+  # --prefill", "no model passed its checks"); the flag is now gone. Re-checked
+  # against the v0.3.14 engine binary directly: the flag set below (minus
+  # --prefill) parses for this model - the engine only stops later, at CUDA
+  # enumeration, in this sandbox (no GPU visible to it); in llama-swap's
+  # service the GPU is visible, so it proceeds. `basalt doctor` (the
+  # /run/current-system/sw/bin wrapper llama-swap execs) reports no problems:
+  # driver 621.73.04 (CUDA 13.5), GPU 0 RTX 4090 (8.9 = sm_89), cuBLAS 13.2.1
+  # from the wrapper's LD_LIBRARY_PATH, the .venv python with uv.lock's
+  # packages. A full load (55 GiB read, expert tiers pinned) has NOT been run
+  # from here: the card and ~28 GiB of mlock are held by the live model
+  # serving this session; that first load is llama-swap's, when it is idle.
   Mistral-5-Nano-mxfp4_basalt:
     capabilities:
       context: 262144
@@ -433,7 +445,6 @@ models:
       --kv fp8
       --vision dynamic
       --spec 4
-      --prefill auto
       --expert-cache auto
       --pool-workers 15
       --vram-reserve-mib 512
