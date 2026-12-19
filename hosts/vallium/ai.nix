@@ -51,8 +51,9 @@ in
     pkgs-custom.ninfer-4090
     pkgs-custom.basalt-rtx40 # CUDA 13 / sm_89 LLM engine from nixpkgs-local (pkgs/b/basalt-rtx40/package.nix)
     pkgs-custom.unbiased-strata
-    pkgs-custom.adamant
+    # pkgs-custom.adamant
     pkgs-custom.rustingstrata
+    pkgs-custom.maya
   ];
   programs.nix-ld = {
     #this here to fix openshell vm driver
