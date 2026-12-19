@@ -343,7 +343,8 @@ models:
   # experts in RAM: 128.4 tok/s decode at 8K, 115.6 at 256K + vision, 1,886
   # tok/s prefill at 30,751 tokens. The 4090 here has more VRAM for expert
   # copies (docs/models/mistral5.md: ~270 of 512 a layer on a 32 GB card;
-  # this entry budgets ~180 a layer, see below), so these figures are the
+  # this box measured 146, see the vram-reserve bullet), so these figures are
+  # the
   # floor to expect, not the ceiling.
   # Flags, and why they differ from the two Qwen basalt entries:
   # - --max-context 262144, not the model's 1,048,576 ceiling: the cache here
@@ -396,8 +397,14 @@ models:
   #   MiB: ~4.9 GiB on-card non-expert weights (the 9.55 GiB gguf minus the
   #   ~1.6 GiB embedding that stays in RAM and the 3.1 GiB tower that stays
   #   pinned until an encode) + 1.6 GiB KV + 0.2 GiB slot state + 512 MiB
-  #   reserve => ~16.6 GiB left for expert copies = ~5,200 blobs = ~180 of
-  #   512 a layer. The rest run on the CPU pool from the pinned RAM copy.
+  #   reserve => the measured outcome (engine log ~/.cache/basalt/
+  #   1d60ae4189ee0485/engine.log, first live load 2026-12-19 15:39): tier
+  #   opened with 16,196 MiB free => 146 of 512 copies a layer (13.18 GiB,
+  #   29%), 4.28 GiB non-expert weights on the card, 46.31 GiB experts pinned
+  #   in RAM (loaded in 5.7 s), 2,436 MiB free with everything loaded. The
+  #   ~16.6 GiB/180-copy estimate read a little high - the encoder staging
+  #   and scratch pools cost more than budgeted. More on-card copies: raise
+  #   --expert-cache above auto, or drop --max-context.
   # - --ram-reserve-mib 8192, and the real constraint: the pinned expert
   #   copy is the whole 46.22 GiB experts section + ~1.6 GiB embedding +
   #   3.1 GiB tower staged on demand ~ 51 GiB, exactly the "about 51 GiB
@@ -431,9 +438,10 @@ models:
   # /run/current-system/sw/bin wrapper llama-swap execs) reports no problems:
   # driver 621.73.04 (CUDA 13.5), GPU 0 RTX 4090 (8.9 = sm_89), cuBLAS 13.2.1
   # from the wrapper's LD_LIBRARY_PATH, the .venv python with uv.lock's
-  # packages. A full load (55 GiB read, expert tiers pinned) has NOT been run
-  # from here: the card and ~28 GiB of mlock are held by the live model
-  # serving this session; that first load is llama-swap's, when it is idle.
+  # packages. And the first real load ran through llama-swap on 2026-12-19
+  # 15:39: health check passed on :10003, and a chat completion came back
+  # with reasoning_content (the model always thinks). It loaded alongside
+  # the live strata model - 146 of 512 experts a layer in VRAM was enough.
   Mistral-5-Nano-mxfp4_basalt:
     capabilities:
       context: 262144
