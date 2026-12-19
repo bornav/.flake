@@ -173,7 +173,23 @@ models:
   # CUDA path is unexercised from the agent shell (no driver access in the
   # sandbox); the first real load is llama-swap's.
   # `--host 0.0.0.0` without `--api-key` is what the other entries do; basalt
-  # prints a warning about it. `--vision dynamic` keeps image support - and
+  # prints a warning about it. The three basalt entries each carry
+  # `--allowed-host vallium.nix.internal --allowed-host vallium.nb.internal`:
+  # that is basalt serve's DNS-rebinding check (serve/security.py
+  # host_allowed) on the Host header, and llama-swap forwards the caller's
+  # Host verbatim to the engine port - bifrost reaches :10001 as
+  # `Host: vallium.nix.internal:10001`, and the engine on its own port
+  # refused it: HTTP 403, "refused Host 'vallium.nix.internal:10001' from
+  # 127.0.0.1 (--api-key KEY, or --allowed-host)" (2026-12-19 16:00). The
+  # default allow-list is loopback names, the bind address when it is a
+  # name, `hostname`/`hostname.local` and LAN IPs - bare `vallium` passes,
+  # the FQDN `vallium.nix.internal` does not (host_name strips the port, so
+  # the NAME is written without :port). `--api-key` would switch the check
+  # off but then every caller must send Authorization; naming the two
+  # internal hosts (the pair opencode's web CORS also lists) is the
+  # narrower fix. Only basalt has this gate - strata's proxy does not
+  # check Host, so the strata entries need nothing.
+  # `--vision dynamic` keeps image support - and
   # video, v0.3.12 decodes frames with NVDEC through dlopen'd FFmpeg - with no
   # standing VRAM: the encoder borrows expert-cache slots on the main GPU
   # while it reads an image and hands them back refilled (~0.85 GiB pinned
@@ -247,6 +263,7 @@ models:
       ${basalt}
       /home/user/projects/ai/models/BASALT/Qwen3.8-FN-GSQ-RCO-IQ3_S.basalt
       --host 0.0.0.0 --port ${PORT}
+      --allowed-host vallium.nix.internal --allowed-host vallium.nb.internal
       --max-context 262144
       --kv int8
       --vision dynamic
@@ -307,6 +324,7 @@ models:
       ${basalt}
       /home/user/projects/ai/models/BASALT/Qwen3.8-FN-NVFP4-DQ6_K.basalt
       --host 0.0.0.0 --port ${PORT}
+      --allowed-host vallium.nix.internal --allowed-host vallium.nb.internal
       --max-context 262144
       --kv int8
       --vision dynamic
@@ -449,6 +467,7 @@ models:
       ${basalt}
       /home/user/projects/ai/models/BASALT/Mistral-5-Nano-Preview-MXFP4.basalt
       --host 0.0.0.0 --port ${PORT}
+      --allowed-host vallium.nix.internal --allowed-host vallium.nb.internal
       --max-context 262144
       --kv fp8
       --vision dynamic
