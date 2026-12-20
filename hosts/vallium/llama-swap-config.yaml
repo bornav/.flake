@@ -256,6 +256,9 @@ models:
   # alias the pack reports is invisible to clients. No image-token knobs
   # either: the projector comes from the pack and basalt has no
   # image-min/max-tokens (only --video-max-tokens, for video frames).
+  # This Basalt build removed --batch/--slots/parallel; use --max-running.
+  # Four request slots; additional requests queue. Slots share the KV pool
+  # and need extra batch-buffer memory. Default is 1.
   Qwen3.8-flash-next-iq3_s_basalt:
     capabilities:
       context: 262144
@@ -476,6 +479,7 @@ models:
       --pool-workers 15
       --vram-reserve-mib 512
       --ram-reserve-mib 8192
+      --max-running 4
   # ---- RustingStrata ----------------------------------------------------------
   # pkgs-custom.rustingstrata 1.4.1, pure Rust, reads the GGUF shards directly:
   # pass shard 1 and it finds shard 2 beside it (the same two files the strata
