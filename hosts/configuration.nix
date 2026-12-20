@@ -34,6 +34,7 @@
       VISUAL = "${host.vars.editor}";
     };
     systemPackages = with pkgs; [
+      file
       wget
       bash
       tree
