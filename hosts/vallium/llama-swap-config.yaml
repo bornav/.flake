@@ -497,6 +497,121 @@ models:
       --vram-reserve-mib 512
       --ram-reserve-mib 8192
       --max-running 2
+  # ---- Basalt-RTX40, Qwen4-35B-A3B (NVFP4) -----------------------------------
+  # Qwen's first Qwen4 release, the qwen4exp arch at its own widths (40 layers,
+  # 256 routed experts a layer top-8, native 1,048,576 ctx):
+  #   /home/user/projects/ai/models/BASALT/Qwen4-35B-A3B-NVFP4.basalt
+  # 34,384,266,513 B (32.03 GiB) from huggingface.co/jesdga/Qwen4-35B-A3B-Basalt,
+  # sha256 09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0
+  # (the repo's README digest, equal to the HF LFS oid). One self-contained file:
+  # calibrated NVFP4 experts, int8 dense + head, IQ4_NL n-gram table, vision
+  # tower, MTP and DFlash 2 drafters. Apache-2.0 (the only Apache pack here; the
+  # Mistral ones carry the Mistral 5 Ecosystem license).
+  # The sibling 61.9 GB Qwen4-35B-A3B-MXFP8.basalt is the 8-bit variant: closer
+  # to BF16 (KLD 0.0390 vs 0.0711) and slower, and it is for cards with room for
+  # every expert - not the 4090.
+  # Engine support verified on this install (not just claimed by the docs):
+  # `basalt --version` prints Basalt-RTX40-v0.3.14, the engine binary carries the
+  # qwen4exp arch, and the package ships data/profiles/qwen4exp-40x256.prof -
+  # exactly the profile the fork's docs/models/qwen4-35b-a3b.md names for the
+  # Ada/sm_89 path - plus data/draft-vocab/qwen4-mtp.txt. So --expert-cache auto
+  # has its profile and, as on the Flash-Next entries, --resident-experts is the
+  # default with it: no --expert-profile path to give.
+  # Settings mirror the Muse-Glimmer entry wherever they have a basalt analogue
+  # (that entry is llama.cpp, so the mapping is by intent, not by flag name):
+  # - --max-context 262144: the same window every entry in this file uses
+  #   (the model's ceiling is 1,048,576). int8 KV costs 1056 B a cell a layer,
+  #   so 262144 cells = ~3.01 GiB (the fork's own KV table for this pack).
+  # - --max-running 1: Muse's -np 1. One slot; extra requests queue.
+  # - --kv int8: the 8-bit KV Muse asks for (-ctk/-ctv q8_0), and the format
+  #   the fork recommends here. fp16 would cost 5.44 GiB at this window.
+  # - --drafter dflash2 + --spec 8: Muse drafts with DFlash 2 too, but with
+  #   --spec-draft-n-max 3. NOT copied: this pack's DFlash 2 block drafts 7
+  #   tokens a pass and its documented default --spec is 8 (anchor + 7);
+  #   3 would just shorten the block. Drafted tokens are verified, so greedy
+  #   output is bitwise the same as --spec 0 - no quality cost either way.
+  # - --temperature 1.0 --top-p 0.95: spelled out as Muse does; these already
+  #   match the pack's own generation_config (1.0 / 0.95 / top-k 20), so they
+  #   are no-ops written down. Muse's top-k is 64 - that is Meta's Glimmer
+  #   default, not Qwen's, so it is NOT copied: top-k stays the pack's 20.
+  # - --vision dynamic: Muse's image wiring is still off (its mmproj needs a
+  #   newer llama.cpp), but the intent is the same and this pack carries its
+  #   vision tower inside: dynamic borrows expert-cache slots during an encode
+  #   and keeps no standing VRAM.
+  # The rest follows the two Qwen basalt entries above (same arch family):
+  # --prefill auto (a qwen4exp-only flag - valid here, refused for mistral5),
+  # --expert-cache auto, --ple-io ram (the fork's Ada recipe: the 10.73 GiB
+  # IQ4_NL n-gram table page-locked in RAM instead of read from SSD; on a
+  # rotational disk it is mandatory), --pool-workers 15 (auto would also pick
+  # 16 physical cores minus the spinning host thread), --ram-reserve-mib 8192.
+  # --vram-reserve-mib 544 spelled out: that is this model's own default on
+  # Linux, so it is what leaving the flag off gives - written so the
+  # --expert-cache auto tier sizes from a known number. The docs' 24 GB advice
+  # is "keep --expert-cache auto" (the 4090 holds a good share of the NVFP4
+  # experts; the rest stay in the page-locked RAM tier), so no explicit
+  # 4096-MiB reserve.
+  # RAM: the fork measures about 42 GiB of system RAM beside the card for this
+  # pack on a 16 GB card; here the PLE lock is 10.73 GiB and the expert tier
+  # shrinks as the 4090 takes copies. Fine beside the 8 GiB reserve on 128 GiB
+  # total while the other big entries are UNLOADED - llama-swap swaps on
+  # request. First load reads 32.03 GiB; healthCheckTimeout 600 covers it.
+  Qwen4-35b-a3b-nvfp4_basalt:
+    capabilities:
+      context: 262144
+    cmd: >
+      ${basalt}
+      /home/user/projects/ai/models/BASALT/Qwen4-35B-A3B-NVFP4.basalt
+      --host 0.0.0.0 --port ${PORT}
+      --allowed-host vallium.nix.internal --allowed-host vallium.nb.internal
+      --max-context 262144
+      --kv int8
+      --vision dynamic
+      --drafter dflash2
+      --spec 8
+      --prefill auto
+      --expert-cache auto
+      --ple-io ram
+      --pool-workers 15
+      --vram-reserve-mib 544
+      --ram-reserve-mib 8192
+      --max-running 4
+      --temperature 1.0
+      --top-p 0.95
+  # Same entry duplicated for the uncensored pack: an exact byte-for-byte copy
+  # of the entry above, with only the model path and key changed.
+  # Pack: /home/user/projects/ai/models/BASALT/Qwen4-35B-A3B-abliterated-NVFP4.basalt
+  # from huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Basalt (Plinth, MIT, an
+  # independent research release; 34,384,266,513 B, sha256
+  # 75c5399dafda59944137ffc470882b0e9fb006957697ee32deadefb84ed36edf, verified
+  # 2026-12-21 - first download passed, no Xet corruption this time). It is a
+  # tensor-transplant/delta-patch abliteration built on the SAME
+  # jesdga/Qwen4-35B-A3B-Basalt NVFP4 file: same size, same BASALTMF v2 header
+  # and 20 sections, and the README ships a delta patch plus MTP patch for it.
+  # So every flag above applies unchanged - same architecture, same widths,
+  # same dflash2/MTP/vision sections in the file - and the engine parses this
+  # flag set for qwen4exp exactly as for the plain pack.
+  Qwen4-35b-a3b-nvfp4_basalt_uncensored:
+    capabilities:
+      context: 262144
+    cmd: >
+      ${basalt}
+      /home/user/projects/ai/models/BASALT/Qwen4-35B-A3B-abliterated-NVFP4.basalt
+      --host 0.0.0.0 --port ${PORT}
+      --allowed-host vallium.nix.internal --allowed-host vallium.nb.internal
+      --max-context 262144
+      --kv int8
+      --vision dynamic
+      --drafter dflash2
+      --spec 8
+      --prefill auto
+      --expert-cache auto
+      --ple-io ram
+      --pool-workers 15
+      --vram-reserve-mib 544
+      --ram-reserve-mib 8192
+      --max-running 4
+      --temperature 1.0
+      --top-p 0.95
   # ---- RustingStrata ----------------------------------------------------------
   # pkgs-custom.rustingstrata 1.4.1, pure Rust, reads the GGUF shards directly:
   # pass shard 1 and it finds shard 2 beside it (the same two files the strata
