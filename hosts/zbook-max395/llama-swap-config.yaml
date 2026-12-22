@@ -181,3 +181,14 @@ models:
     checkEndpoint: /v1/models
     proxy: "http://127.0.0.1:${PORT}"
     unloadTimeout: 30
+  # Uncensored twin of the entry above: OS-Software Heretic v3 UD-Q4_K_XL (same
+  # sizes/MTP revision; shard2 bit-identical to stock). Same script, "heretic"
+  # variant: own container (gufo-qwen4-heretic-ls), own disk cache volume, own
+  # guard log. Everything else identical.
+  Qwen4-35B-A3B-Heretic:
+    capabilities:
+      context: 262144
+    cmd: /home/user/.llama/gufo/llamaswap-gufo-qwen4.sh ${PORT} heretic
+    checkEndpoint: /v1/models
+    proxy: "http://127.0.0.1:${PORT}"
+    unloadTimeout: 30

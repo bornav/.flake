@@ -149,48 +149,4 @@ in
       StartLimitIntervalSec = "30"; # systemd uses IntervalSec, not Interval
     };
   };
-
-  # systemd.services.openshell-gateway = {
-  #   description = "OpenShell gateway (local, VM driver)";
-  #   documentation = [ "https://docs.nvidia.com/openshell/" ];
-  #   wantedBy = [ "default.target" ];
-  #   after = [ "network-online.target" ];
-  #   wants = [ "network-online.target" ];
-  #   serviceConfig = {
-  #     Type = "simple";
-  #     User = "user"; # Change to your username if running as user
-  #     Group = "users";
-  #     # Environment variables
-  #     Environment = [ "OPENSHELL_LOG_LEVEL=info" ];
-  #     # ExecStart: Replace /var/lib/openshell with the actual home dir if different
-  #     # Note: You need to ensure 'openshell-gateway' is in pkgs or defined elsewhere
-  #     ExecStart = ''
-  #       /home/user/.local/bin/openshell-gateway \
-  #         --bind-address 127.0.0.1 \
-  #         --port 8085 \
-  #         --disable-tls \
-  #         --db-url sqlite:///home/user/.local/share/openshell/db.sqlite \
-  #         --drivers vm \
-  #         --driver-dir /home/user/.local/libexec/openshell \
-  #         --vm-driver-state-dir /home/user/.local/share/openshell/vm \
-  #         --grpc-endpoint http://host.containers.internal:8085
-  #     '';
-  #     Restart = "on-failure";
-  #     RestartSec = 3;
-  #     # Sandboxing options (mapped from original)
-  #     NoNewPrivileges = true;
-  #     ProtectSystem = "strict";
-  #     ReadWritePaths = [
-  #       "/home/user/.local/share/openshell"
-  #       "/tmp" # %t is typically /tmp or a private tmpfs in systemd, but NixOS handles PrivateTmp below
-  #     ];
-  #     ProtectHome = "read-only";
-  #     PrivateTmp = true;
-  #     # # Additional NixOS-specific hardening (optional but recommended)
-  #     # ProtectKernelTunables = true;
-  #     # ProtectControlGroups = true;
-  #     # RestrictSUIDSGID = true;
-  #     # SystemCallFilter = [ "@system-service" ];
-  #   };
-  # };
 }
