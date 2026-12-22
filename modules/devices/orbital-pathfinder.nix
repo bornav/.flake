@@ -26,6 +26,13 @@ with lib;
 
         SUBSYSTEM=="usb", ATTRS{idVendor}=="1915", ATTRS{idProduct}=="0747", MODE="0666"
         SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1915", ATTRS{idProduct}=="0747", MODE="0666"
+
+        # orbital-pathfinder v2
+        SUBSYSTEM=="usb", ATTRS{idVendor}=="1915", ATTRS{idProduct}=="080b", MODE="0666"
+        SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1915", ATTRS{idProduct}=="080b", MODE="0666"
+
+        SUBSYSTEM=="usb", ATTRS{idVendor}=="1915", ATTRS{idProduct}=="080c", MODE="0666"
+        SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1915", ATTRS{idProduct}=="080c", MODE="0666"
       '';
       destination = "/etc/udev/rules.d/99-orbital-pathfinder.rules";
     })
