@@ -159,3 +159,25 @@ models:
         --repeat-penalty 1.0
         --spec-type draft-mtp
         --spec-draft-n-max 2
+  # ---- Gufo (gufo-org/gufo, Strix-Halo engine), rootless podman -------------
+  # The whole hardened launch lives in the EXTERNAL script, not here: ai.nix
+  # installs llama-gufo/llamaswap-gufo-qwen4.sh + guard.sh to ~/.llama/gufo.
+  # Measured 2026-12-21 vs the strix llama.cpp + MTP entry above: decode
+  # 1.6-2.3x, prefill 1.4-2x, agentic quality on par.
+  # What llama-swap needs to know about the script contract:
+  # - the container publishes 127.0.0.1:${PORT} via pasta (engine inside
+  #   listens on 8080), hence the explicit proxy on 127.0.0.1.
+  # - gufo-runtime has no /health; /v1/models answers once the model is up
+  #   (healthCheckTimeout 600 covers the load).
+  # - unload: llama-swap SIGTERMs the script; its trap runs
+  #   `podman stop -t 20` + kills guard.sh. unloadTimeout 30 gives that room
+  #   -- a force-kill before the trap finishes skips cleanup and the
+  #   container lingers (next start's `podman rm -f` recovers, but the port
+  #   stays taken until then).
+  Qwen4-35B-A3B:
+    capabilities:
+      context: 262144
+    cmd: /home/user/.llama/gufo/llamaswap-gufo-qwen4.sh ${PORT}
+    checkEndpoint: /v1/models
+    proxy: "http://127.0.0.1:${PORT}"
+    unloadTimeout: 30

@@ -37,16 +37,46 @@
     pkgs.sqlite
     pkgs.libkrun
     pkgs.libcap
+    # --network pasta in llamaswap-gufo-qwen4.sh: podman's netavark looks up
+    # the `pasta` binary on PATH and NixOS' podman wrapper does not ship it.
+    pkgs.passt
 
     # pkgs-custom.strix-llama-cpp
   ];
 
   # systemd.user.services.
+  # The Qwen4-35B-A3B llama-swap entry runs rootless podman from inside the
+  # llama-swap service, which needs three things a plain system service lacks:
+  # 1. XDG_RUNTIME_DIR (podman refuses without it). %U = the User='s uid,
+  #    expanded by systemd, so no hardcoded 1000/1001.
+  # 2. /run/user/<uid> to exist without a graphical login -> linger = true.
+  # 3. /dev/kfd + /dev/dri access without a logind seat ACL -> render/video
+  #    groups (appended to default.nix's extraGroups; NixOS concatenates them).
+  users.users.${host.vars.user} = {
+    linger = true;
+    extraGroups = ["render" "video"];
+  };
+
   systemd.services.llama-swap = {
     description = "Llama Swap - OpenAI Compatible Proxy";
     after = ["network.target"];
     wantedBy = ["multi-user.target"];
     enable = true;
+    # systemd gives this unit a minimal PATH. The gufo entry's cmd is an
+    # external script that execs podman + awk + pasta, and its `#!/usr/bin/env
+    # sh` shebang needs a shell on PATH before the script even starts, so the
+    # unit PATH must carry them (llama-swap execs the script, which inherits
+    # this environment). `path` is a service-level option, not serviceConfig.
+    path = [
+      pkgs.bash          # /usr/bin/env sh -> bin/sh
+      pkgs.gawk          # awk
+      pkgs.podman        # podman
+      pkgs.passt         # pasta (--network pasta)
+      pkgs.coreutils     # date, dirname, readlink, ...
+      pkgs.findutils
+      pkgs.gnused
+      pkgs.gnugrep
+    ];
     serviceConfig = {
       Type = "simple";
       User = "${host.vars.user}";
@@ -57,6 +87,9 @@
       RestartSec = "5";
       StandardOutput = "journal";
       StandardError = "journal";
+      # NB: no XDG_RUNTIME_DIR here on purpose. In system units %U expands to
+      # the manager's uid (0), not User='s -- that produced /run/user/0 for
+      # podman. The launch script exports it from $(id -u) instead.
     };
     # StartLimit directives belong in [Unit], not [Service]
     unitConfig = {
@@ -74,6 +107,16 @@
         # force = true;
         # mutable = true;
       };
+      # External launch scripts for llama-swap model entries (the yaml cmd
+      # points at ~/.llama/gufo/llamaswap-gufo-qwen4.sh). Executable bit
+      # lives on the repo files (chmod +x), preserved through the store.
+      # MUST link the whole directory, not one entry per file: per-file
+      # home.file sources flatten each file to the /nix/store ROOT
+      # (~/.llama/gufo/x.sh -> /nix/store/<hash>-hm_x.sh), which breaks the
+      # script's $D=$(dirname $(readlink -f "$0")) sibling lookup for
+      # guard.sh (seen live: "/nix/store/guard.sh: No such file"). A dir
+      # source keeps both scripts in one store dir, siblings intact.
+      home.file.".llama/gufo".source = ./llama-gufo;
       home.file.".config/opencode/opencode.json" = {
         source = ./opencode-config.json;
         # force = true;
