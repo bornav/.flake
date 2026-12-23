@@ -200,11 +200,11 @@ models:
   # - --spec 4: same window as strata's 4 (the default is 8 with the pack's
   #   MTP drafter). There is no --spec-min-p: the window size adapts per
   #   request against a threshold of its own. Drafting is exact - output is
-  #   identical to plain decoding's - so no lossy flag is on. The drafter
-  #   stays at its default `dmtp` (the MTP's first token plus a DFlash 2
-  #   block behind it, on one card when the pack has the section), the
-  #   closest analogue of strata's DFlash2 draft; --drafter dflash2 / mtp
-  #   pick the block alone / plain MTP.
+  #   identical to plain decoding's - so no lossy flag is on. --drafter mtp
+  #   pins the pack's MTP drafter: the pack gained a `dflash2` section on
+  #   2026-12-22 (see Qwen3.8-flash-next-iq3_s_v_basalt-dflash2 below), and a pack
+  #   that has one defaults to the block drafter, so without this pin the
+  #   entry would have silently switched drafters.
   # - --prefill auto: strata's value and the default; spelled out for parity.
   #   The chunk cap is 16,384 tokens for this pack (65,536 only for expert
   #   blobs above 1.5 MiB, like NVFP4, when experts stream);
@@ -270,7 +270,68 @@ models:
       --max-context 262144
       --kv int8
       --vision dynamic
+      --drafter mtp
       --spec 4
+      --prefill auto
+      --expert-cache auto
+      --ple-io ram
+      --pool-workers 15
+      --vram-reserve-mib 832
+      --ram-reserve-mib 8192
+  # ---- Basalt-RTX40, the same IQ3_S pack, DFlash 2 block drafter --------------
+  # The sibling of Qwen3.8-flash-next-iq3_s_basalt above - same pack, same
+  # flags - drafted by incoai's DFlash 2 block drafter instead of the pack's
+  # MTP layer. The name mirrors the strata entry Qwen3.8-flash-next-iq3_s_v
+  # because that is the entry this was asked to duplicate with DFlash2
+  # drafting, but it cannot live on unbiased-strata: 0.1.45 (the pinned
+  # package) has no DFlash2 at all - MTP is its only drafter - and upstream
+  # main's DFlash2 is the separate strata-poly-qwen4 runner for Qwen4-35B-
+  # A3B, not Flash-Next. On this box DFlash 2 for Flash-Next means basalt.
+  # - The drafter: huggingface.co/incoai/Qwen3.8-Flash-Next-DFlash2
+  #   (apache-2.0, DFlash2DraftModel BF16 safetensors) at
+  #   models/DRAFTERS/Qwen3.8-Flash-Next-DFlash2, revision
+  #   a22a1744e85c17364dcc54a6a420af7135d4c7f6, model.safetensors sha256
+  #   d6723f2a359eaf33ec0c95f22ae8edda896774020c552296a85e1913b4d3186f,
+  #   1,206,140,008 bytes. Attached to Qwen3.8-FN-GSQ-RCO-IQ3_S.basalt on
+  #   2026-12-22 with the engine's own converter:
+  #   tools/convert/convert.py --drafter DIR --into PACK --undo-dir
+  #   BASALT/Qwen3.8-FN-GSQ-RCO-IQ3_S-dflash2.undo (append-only: no other
+  #   section moved; --roll-back --into PACK --undo-dir DIR restores the
+  #   pack bit for bit). The pack is now 88,199,638,115 bytes, 19 sections;
+  #   every section's SHA-256 re-verified after the append.
+  # - What it is: five sliding-window draft layers at the target's 2560
+  #   width, reading the target's layers 5/15/25/35/45, drafting a causal
+  #   block of 8 in one pass with the selector tracing one path through
+  #   each position's top-16 candidates. Stored as the 546,675,200-byte
+  #   `dflash2` section, projections as NVFP4 planes where they fit. The
+  #   drafter only shapes drafts and the target verifies every one, so the
+  #   rounding costs no output: greedy stays bitwise plain decoding's.
+  #   Costs about 0.5 GiB extra VRAM on top of the sibling entry's
+  #   footprint; --vram-reserve-mib stays 832 and the expert cache sizes
+  #   itself around the drafter.
+  # - --drafter dflash2: the plain block drafter. With the section in the
+  #   pack it is also the engine's default, which is exactly why the
+  #   sibling entry above now pins --drafter mtp.
+  # - --spec 8: the block drafter's default window (the last accepted token
+  #   plus up to 7 drafts) - one wider than the sibling entry's 4, since
+  #   DFlash 2 drafts the whole block in one pass and the wider window is
+  #   where it pays (structured output best, prose least).
+  # Everything else is the sibling entry's flags verbatim; its comment
+  # block explains each. Goes live with the next home-manager rebuild
+  # (-watch-config picks the file up once the symlink points at the new one).
+  Qwen3.8-flash-next-iq3_s_v_basalt-dflash2:
+    capabilities:
+      context: 262144
+    cmd: >
+      ${basalt}
+      /home/user/projects/ai/models/BASALT/Qwen3.8-FN-GSQ-RCO-IQ3_S.basalt
+      --host 0.0.0.0 --port ${PORT}
+      --allowed-host vallium.nix.internal --allowed-host vallium.nb.internal
+      --max-context 262144
+      --kv int8
+      --vision dynamic
+      --drafter dflash2
+      --spec 8
       --prefill auto
       --expert-cache auto
       --ple-io ram
