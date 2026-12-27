@@ -45,6 +45,7 @@ with lib;
       ];
     home-manager = {
       backupFileExtension = "backup";
+      overwriteBackup = true;
       extraSpecialArgs = {inherit inputs;};
       users.${host.vars.user} =  lib.mkMerge [
         (import ./home-mutable-k9s.nix)

@@ -100,6 +100,11 @@
 
   home-manager = {
     backupFileExtension = "backup";
+    # 2026-12-27: ~/.llama/gufo was a hand-made real dir and a stale empty
+    # ~/.llama/gufo.backup existed, so the backup-move collision check aborted
+    # home-manager-user.service every switch. overwriteBackup makes activation
+    # clobber the old backup instead of failing (hm >= 2026-09 news entry).
+    overwriteBackup = true;
     extraSpecialArgs = {inherit inputs;};
     users.${host.vars.user} = {
       home.file.".config/llama-swap/config.yaml" = {

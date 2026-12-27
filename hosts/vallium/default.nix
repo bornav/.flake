@@ -268,6 +268,7 @@
   ## definition https://nix-community.github.io/home-manager/options.xhtml#opt-xdg.mimeApps.defaultApplications
   home-manager = {
     backupFileExtension = "backup";
+    overwriteBackup = true;
     extraSpecialArgs = {inherit inputs;};
     users.${host.vars.user} = lib.mkMerge [
       (import ./home.nix)

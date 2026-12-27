@@ -53,7 +53,9 @@ in
     pkgs-custom.unbiased-strata
     # pkgs-custom.adamant
     pkgs-custom.rustingstrata
-    pkgs-custom.maya
+    # pkgs-custom.maya  # BROKEN - do not use. The llama-swap maya entry runs the
+    # docker image project-maya:1.2.36-cuda13's own /opt/maya/build/maya instead
+    # (see llama-maya/llamaswap-maya-qwen.sh); nothing on the host needs the pkg.
   ];
   programs.nix-ld = {
     #this here to fix openshell vm driver
@@ -74,6 +76,18 @@ in
     after = ["network.target"];
     wantedBy = ["multi-user.target"];
     enable = true;
+    # systemd gives this unit a minimal PATH. The maya entry's cmd is an
+    # external script that execs docker + awk + coreutils, and its `#!/usr/bin/
+    # env sh` shebang needs a shell on PATH before the script even starts, so
+    # the unit PATH must carry them (llama-swap execs the script, which
+    # inherits this environment). `path` is a service-level option, NOT
+    # serviceConfig: inside serviceConfig it lands in the unit as a lowercase
+    # `path=` key, systemd logs "Unknown key 'path' in section [Service]" and
+    # drops it -> "env: 'sh': No such file or directory" on model load
+    # (seen 2026-12-23; same fix and reason as zbook's gufo entry).
+    # The script talks to dockerd over /run/docker.sock - user is in the docker
+    # group (default.nix extraGroups), the socket is group-rw.
+    path = [pkgs.bash pkgs.coreutils pkgs.docker pkgs.findutils pkgs.gawk pkgs.gnugrep pkgs.gnused];
     serviceConfig = {
       Type = "simple";
       User = "${host.vars.user}";
@@ -100,6 +114,7 @@ in
 
   home-manager = {
     backupFileExtension = "backup";
+    overwriteBackup = true;
     extraSpecialArgs = {inherit inputs pkgs-master;};
     users.${host.vars.user} = lib.mkMerge [
       (import ./ai-home.nix)
