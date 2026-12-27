@@ -151,6 +151,27 @@ models:
          --kv int8
          --kv-grow
          --vram-reserve-mib 832
+  # ---- Project Maya (`maya` engine) in Docker ----------------------------------
+  # zbook gufo pattern ported: the hardened launch lives in
+  # ~/.llama/maya/llamaswap-maya-qwen.sh (+ guard.sh memory watchdog, docker
+  # edition), installed by home-manager from hosts/vallium/llama-maya/.
+  # Image project-maya:1.2.36-cuda13 (docker/build.sh --ref v1.2.36 --cuda 13
+  # --archs 89) - NOT pkgs-custom.maya, that package is broken. The GPU comes
+  # via CDI --device nvidia.com/gpu=all (`--gpus all` fails on this host's
+  # docker: "AMD CDI spec not found"). Text-only: the image has no maya-vision.
+  # Same IQ3_S artifacts as the strata entry above (pack, mtp-bf16/rt,
+  # expert-profile, shards); maya's engine flags map 1:1 to strata's Qwen path
+  # except --ple-io ram -> direct (maya has no RAM mode) and no --kv-grow.
+  # Prereq outside Nix: the image built once (docker images | grep project-maya).
+  # Load-test note: unload the strata models first - the 4090 holds 23.7/24.5
+  # GiB while they run and maya's --expert-cache auto needs the card.
+  Qwen3.8-flash-next-iq3_s_maya:
+    capabilities:
+      context: 262144
+    cmd: /home/user/.llama/maya/llamaswap-maya-qwen.sh ${PORT}
+    checkEndpoint: /health
+    proxy: "http://127.0.0.1:${PORT}"
+    unloadTimeout: 30
   # ---- Basalt-RTX40 (`basalt serve`) ------------------------------------------
   # pkgs-custom.basalt-rtx40 0.3.14 = FahadAlAlawi/Basalt-RTX40 built from the
   # Basalt-RTX40-v0.3.14 tag (nixpkgs-local pkgs/b/basalt-rtx40; CUDA 13,

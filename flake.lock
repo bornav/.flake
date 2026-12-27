@@ -890,11 +890,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1798039964,
-        "narHash": "sha256-CgmYNgrkl5zLMJuRvP5U6n7fQg3Lejv5qH0NeVLiX30=",
+        "lastModified": 1798362170,
+        "narHash": "sha256-b3c4wM0RVBJ5Mvm5cd2IDduuyRZZ0yGl7WrL+wGr8IQ=",
         "ref": "refs/heads/master",
-        "rev": "79f73b34530e417b51ea1fc49b133abb571adb2e",
-        "revCount": 84,
+        "rev": "02a436f7eeb9ae05378414d3262967bb8001d205",
+        "revCount": 85,
         "type": "git",
         "url": "https://git.icylair.com/bornav/nixpkgs-local"
       },

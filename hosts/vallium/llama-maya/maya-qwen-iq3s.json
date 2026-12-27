@@ -1,0 +1,29 @@
+{
+ "exe": "/opt/maya/build/maya",
+ "args": [
+  "--pack", "/models/IQ3_S/new/pack",
+  "--native", "/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+  "--ple-gguf", "/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
+  "--spec", "4",
+  "--spec-min-p", "0.5",
+  "--prefill", "auto",
+  "--expert-cache", "auto",
+  "--expert-profile", "/models/IQ3_S/new/pack/expert-profile.bin",
+  "--mtp", "/models/IQ3_S/new/mtp-bf16/rt",
+  "--max-context", "262144",
+  "--kv", "int8",
+  "--ple-io", "direct",
+  "--pool-workers", "15",
+  "--vram-reserve-mib", "832"
+ ],
+ "cwd": "/opt/maya",
+ "tokenizer": "/models/IQ3_S/new/pack/tokenizer",
+ "model_name": "Qwen3.8-flash-next-iq3_s",
+ "gpu": [0],
+ "sampling": {"temperature": 1.0, "top_p": 0.95, "top_k": 20},
+ "reasoning_effort": "xhigh",
+ "host": "0.0.0.0",
+ "port": 8080,
+ "log": "/logs/maya-qwen.log",
+ "installer": {"family": "qwen"}
+}
