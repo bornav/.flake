@@ -1,6 +1,12 @@
 {lib, pkgs, ...}: {
   # gnome.enable = lib.mkDefault true;
   plasma.enable = lib.mkDefault true;
+  # KDE built-in RDP server. Vallium runs headless (all DRM outputs
+  # disconnected), so force a virtual output for connecting clients.
+  plasma.rdp = {
+    enable = true;
+    virtualMonitor = "1920x1080@1";
+  };
   # hyprland.enable = lib.mkForce false;
   virtualization.enable = true;
   virtualization.qemu = true;

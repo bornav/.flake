@@ -15,6 +15,7 @@
 #   ./git.nix
   ./gnome.nix
   ./plasma.nix
+  ./plasma_rdp.nix
   ./hyprland.nix
 #   ./direnv.nix
   ];
