@@ -124,7 +124,12 @@ in {
     wantedBy = ["multi-user.target"];
     after = ["network.target" "alloy.service"];
     serviceConfig = {
-      ExecStart = "${pkgs.prometheus-nvidia-gpu-exporter}/bin/nvidia_gpu_exporter --web.listen-address 127.0.0.1:9835 --web.telemetry-path /metrics --nvidia-smi-command /run/current-system/sw/bin/nvidia-smi --query-field-names AUTO --log.level info --log.format json";
+      # v2.0.0 flipped --collect.backend to `nvml` on Linux, and refuses to start when
+      # --nvidia-smi-command (or an explicit --query-field-names) is passed with a non-exec
+      # backend. Keep the pre-2.0 behaviour (nvidia-smi subprocess) explicitly.
+      # Upstream nixpkgs' own module does the same (collect.backend = "exec").
+      # See https://github.com/utkuozdemir/nvidia_gpu_exporter/releases/tag/v2.0.0
+      ExecStart = "${pkgs.prometheus-nvidia-gpu-exporter}/bin/nvidia_gpu_exporter --web.listen-address 127.0.0.1:9835 --web.telemetry-path /metrics --collect.backend=exec --nvidia-smi-command /run/current-system/sw/bin/nvidia-smi --query-field-names AUTO --log.level info --log.format json";
       Restart = "on-failure";
       RestartSec = "5s";
       RemainAfterExit = true;
