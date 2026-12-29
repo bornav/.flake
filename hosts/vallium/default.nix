@@ -17,6 +17,9 @@
       home-manager.useGlobalPkgs = true;
       home-manager.useUserPackages = true;
     }
+    # PenguinBurner NixOS module (services.penguin-burner) from the
+    # nixpkgs-local input; composes its own overlay. Used by ./ai.nix.
+    inputs.nixpkgs-local.nixosModules.penguin-burner
     inputs.nixos-hardware.nixosModules.common-cpu-amd
     inputs.nixos-hardware.nixosModules.common-cpu-amd-pstate
     inputs.nixos-hardware.nixosModules.common-gpu-nvidia-nonprime

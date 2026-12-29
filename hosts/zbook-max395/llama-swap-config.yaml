@@ -37,6 +37,15 @@ macros:
 
 models:
   Gemma4-31B:
+    # capabilities.context mirrors this entry's -c flag: llama-swap renders it
+    # into context_length + context_window on /v1/models (v252+), which is the
+    # only field Bifrost reads from the OpenAI model listing. Auto-discovery
+    # (v258+) only knows n_ctx while the model is loaded; the explicit value
+    # makes the listing correct while unloaded too.
+    capabilities:
+      in: [text]
+      tools: true
+      context: 20480
     cmd: >
       ${latest-llama}
       -hf unsloth/gemma-4-31B-it-GGUF:UD-Q4_K_XL
@@ -46,6 +55,10 @@ models:
       --top-k 64
 
   Gemma4-26B-A4B:
+    capabilities:
+      in: [text]
+      tools: true
+      context: 20480
     cmd: >
       ${latest-llama}
       -hf unsloth/gemma-4-26B-A4B-it-GGUF:UD-Q4_K_M
@@ -54,6 +67,10 @@ models:
       --top-p 0.95
       --top-k 64
   Qwen3.6-27B-general:
+    capabilities:
+      in: [text]
+      tools: true
+      context: 30000
     cmd: >
       ${latest-llama}
       -hf unsloth/Qwen3.6-27B-GGUF:Q4_K_M
@@ -65,6 +82,10 @@ models:
       --presence-penalty 0.0
       --repeat-penalty 1.0
   Qwen3.6-27B-coding:
+    capabilities:
+      in: [text]
+      tools: true
+      context: 30720
     cmd: >
       ${latest-llama}
       -hf unsloth/Qwen3.6-27B-GGUF:Q4_K_M
@@ -76,6 +97,10 @@ models:
       --presence-penalty 0.0
       --repeat-penalty 1.0
   Qwen3.6-27B-Instruct:
+    capabilities:
+      in: [text]
+      tools: true
+      context: 20480
     cmd: >
       ${latest-llama}
       -hf unsloth/Qwen3.6-27B-GGUF:Q4_K_M
@@ -88,6 +113,10 @@ models:
       --repeat-penalty 1.0
       --reasoning off
   Qwen3.6-27B-coding-ctx-big:
+    capabilities:
+      in: [text]
+      tools: true
+      context: 262144
     cmd: >
       ${latest-llama}
       -hf unsloth/Qwen3.6-27B-GGUF:Q4_K_M
@@ -99,58 +128,78 @@ models:
       --presence-penalty 0.0
       --repeat-penalty 1.0
   Qwen3.6-35B-coding-fast:
-      cmd: >
-        ${latest-llama}
-        -hf unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M
-        -c 262144
-        --temp 0.6
-        --top-p 0.95
-        --top-k 20
-        --min-p 0.0
-        --presence-penalty 0.0
-        --repeat-penalty 1.0
+    capabilities:
+      in: [text]
+      tools: true
+      context: 262144
+    cmd: >
+      ${latest-llama}
+      -hf unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M
+      -c 262144
+      --temp 0.6
+      --top-p 0.95
+      --top-k 20
+      --min-p 0.0
+      --presence-penalty 0.0
+      --repeat-penalty 1.0
   Qwen3.6-35B-coding-slow:
-      cmd: >
-        ${latest-llama}
-        -hf unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q6_K_XL
-        -c 262144
-        --temp 0.6
-        --top-p 0.95
-        --top-k 20
-        --min-p 0.0
-        --presence-penalty 0.0
-        --repeat-penalty 1.0
+    capabilities:
+      in: [text]
+      tools: true
+      context: 262144
+    cmd: >
+      ${latest-llama}
+      -hf unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q6_K_XL
+      -c 262144
+      --temp 0.6
+      --top-p 0.95
+      --top-k 20
+      --min-p 0.0
+      --presence-penalty 0.0
+      --repeat-penalty 1.0
   Qwen3.6-35B-mtp-coding-fast:
-      cmd: >
-        ${latest-llama}
-        -hf unsloth/Qwen3.6-35B-A3B-MTP-GGUF:UD-Q4_K_M
-        -c 262144
-        --temp 0.6
-        --top-p 0.95
-        --top-k 20
-        --min-p 0.0
-        --presence-penalty 0.0
-        --repeat-penalty 1.0
-        --spec-type draft-mtp
-        --spec-draft-n-max 2
+    capabilities:
+      in: [text]
+      tools: true
+      context: 262144
+    cmd: >
+      ${latest-llama}
+      -hf unsloth/Qwen3.6-35B-A3B-MTP-GGUF:UD-Q4_K_M
+      -c 262144
+      --temp 0.6
+      --top-p 0.95
+      --top-k 20
+      --min-p 0.0
+      --presence-penalty 0.0
+      --repeat-penalty 1.0
+      --spec-type draft-mtp
+      --spec-draft-n-max 2
   Qwen3.6-35B-mtp-coding-slow:
-      cmd: >
-        ${latest-llama}
-        -hf unsloth/Qwen3.6-35B-A3B-MTP-GGUF:UD-Q6_K_XL
-        -c 262144
-        --temp 0.6
-        --top-p 0.95
-        --top-k 20
-        --min-p 0.0
-        --presence-penalty 0.0
-        --repeat-penalty 1.0
-        --spec-type draft-mtp
-        --spec-draft-n-max 4
+    capabilities:
+      in: [text]
+      tools: true
+      context: 262144
+    cmd: >
+      ${latest-llama}
+      -hf unsloth/Qwen3.6-35B-A3B-MTP-GGUF:UD-Q6_K_XL
+      -c 262144
+      --temp 0.6
+      --top-p 0.95
+      --top-k 20
+      --min-p 0.0
+      --presence-penalty 0.0
+      --repeat-penalty 1.0
+      --spec-type draft-mtp
+      --spec-draft-n-max 4
   Qwen4-35B-mtp-coding-fast:
-      cmd: >
-        ${latest-llama-strix}
-        -hf unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M
-        -c 131072
+    capabilities:
+      in: [text]
+      tools: true
+      context: 131072
+    cmd: >
+      ${latest-llama-strix}
+      -hf unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M
+      -c 131072
         --temp 1.0
         --top-p 0.95
         --top-k 20
@@ -176,6 +225,8 @@ models:
   #   stays taken until then).
   Qwen4-35B-A3B:
     capabilities:
+      in: [text]
+      tools: true
       context: 262144
     cmd: /home/user/.llama/gufo/llamaswap-gufo-qwen4.sh ${PORT}
     checkEndpoint: /v1/models
@@ -187,6 +238,8 @@ models:
   # guard log. Everything else identical.
   Qwen4-35B-A3B-Heretic:
     capabilities:
+      in: [text]
+      tools: true
       context: 262144
     cmd: /home/user/.llama/gufo/llamaswap-gufo-qwen4.sh ${PORT} heretic
     checkEndpoint: /v1/models

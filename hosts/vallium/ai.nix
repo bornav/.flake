@@ -23,9 +23,21 @@ in
 # TODO remove system, only when from all modules it is removed
 {
 
-  nixpkgs.overlays = [
-    inputs.llm-agents.overlays.shared-nixpkgs
-  ];
+  # nixpkgs.overlays = [
+  #   inputs.llm-agents.overlays.shared-nixpkgs
+  #   # The penguin-burner module (imported in ./default.nix) composes the whole
+  #   # nixpkgs-local package set as an overlay, which shadows bare pkgs.llama-swap
+  #   # with nixpkgs-local's pinned v249. v249 predates llama-swap v252, the
+  #   # release that mirrors context_window on /v1/models -- the only field
+  #   # Bifrost reads from the model listing -- so re-point llama-swap at
+  #   # nixpkgs-unstable (v280). ./ai.nix is imported after
+  #   # nixosModules.penguin-burner, so this entry lands later in the merged
+  #   # nixpkgs.overlays list and wins for this one name; every other
+  #   # nixpkgs-local package keeps shadowing (unchanged behaviour).
+  #   (final: prev: {
+  #     llama-swap = pkgs-unstable.llama-swap;
+  #   })
+  # ];
 
   environment.systemPackages = [
     pkgs-master.llama-cpp-cuda
@@ -39,7 +51,7 @@ in
 
     # pkgs.vllm
 
-    pkgs.llm-agents.pi
+    # pkgs.llm-agents.pi
     # pkgs.llm-agents.dsh
     # dsh # revert back once this is closed https://github.com/numtide/llm-agents.nix/issues/9994
     pkgs-custom.dsh
@@ -57,6 +69,19 @@ in
     # docker image project-maya:1.2.36-cuda13's own /opt/maya/build/maya instead
     # (see llama-maya/llamaswap-maya-qwen.sh); nothing on the host needs the pkg.
   ];
+
+  # PenguinBurner's root hardware daemon, declaratively (from nixpkgs-local /
+  # pkgs-custom). The app's own pkexec "install service" flow can never
+  # succeed on NixOS — it writes a unit into read-only /etc/systemd/system —
+  # so the service must come from the module. The daemon accepts root plus
+  # exactly one desktop uid; allowedUser is resolved to the uid at service
+  # start, which is what makes it work with NixOS dynamic uids.
+  services.penguin-burner = {
+    enable = true;
+    package = pkgs-custom.penguin-burner;
+    allowedUser = host.vars.user;
+  };
+
   programs.nix-ld = {
     #this here to fix openshell vm driver
     enable = true;
@@ -93,7 +118,7 @@ in
       User = "${host.vars.user}";
       Group = "users";
       # WorkingDirectory = "/home/user/workspace/llama-swap";
-      ExecStart = "${pkgs.llama-swap}/bin/llama-swap -config /home/${host.vars.user}/.config/llama-swap/config.yaml --listen 0.0.0.0:10001 -watch-config";
+      ExecStart = "${pkgs-unstable.llama-swap}/bin/llama-swap -config /home/${host.vars.user}/.config/llama-swap/config.yaml --listen 0.0.0.0:10001 -watch-config";
       Restart = "always";
       RestartSec = "5";
       # The security.pam.loginLimits entry below gives interactive sessions

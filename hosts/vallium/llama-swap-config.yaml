@@ -42,6 +42,11 @@ macros:
 models:
   Qwen3.8-ninfer:
     capabilities:
+      # ninfer-serve: strict Qwen tool-call parser (--tolerant-tool-calls
+      # recovers malformed ones), so tools are supported. --vision NOT set
+      # on this cmd -> text-only listing.
+      in: [text]
+      tools: true
       context: 102032
     cmd: >
       ${ninfer}
@@ -63,6 +68,8 @@ models:
       --prefill-activations int8
   Qwen3.8-ninfer196:
     capabilities:
+      in: [text]
+      tools: true
       context: 200704
     cmd: >
       ${ninfer}
@@ -84,6 +91,10 @@ models:
       --prefill-activations int8
   Qwen3.8-flash-next-iq3_s_v:
     capabilities:
+      # verified live on the strata upstream (/props): chat_template_caps.
+      # supports_tools=true, modalities.vision=true (mmproj + --vision on).
+      in: [text, image]
+      tools: true
       context: 262144
     cmd: >
       ${unbiased-strata}
@@ -130,6 +141,9 @@ models:
   #   from IQ3_S/new (the draft head and the BF16 projector are quant-independent).
   Qwen3.8-flash-next-iq4_xs_v:
     capabilities:
+      # same strata engine + --vision as iq3_s_v above
+      in: [text, image]
+      tools: true
       context: 262144
     cmd: >
       ${unbiased-strata}
@@ -167,6 +181,10 @@ models:
   # GiB while they run and maya's --expert-cache auto needs the card.
   Qwen3.8-flash-next-iq3_s_maya:
     capabilities:
+      # text-only: the maya image has no maya-vision (see entry comment).
+      # Same IQ3_S model as the strata entry -> tools supported.
+      in: [text]
+      tools: true
       context: 262144
     cmd: /home/user/.llama/maya/llamaswap-maya-qwen.sh ${PORT}
     checkEndpoint: /health
@@ -282,6 +300,10 @@ models:
   # and need extra batch-buffer memory. Default is 1.
   Qwen3.8-flash-next-iq3_s_basalt:
     capabilities:
+      # --vision dynamic on every basalt entry -> image in; basalt-rtx40
+      # v0.3.14 docs list tool calling for these packs.
+      in: [text, image]
+      tools: true
       context: 262144
     cmd: >
       ${basalt}
@@ -342,6 +364,8 @@ models:
   # (-watch-config picks the file up once the symlink points at the new one).
   Qwen3.8-flash-next-iq3_s_v_basalt-dflash2:
     capabilities:
+      in: [text, image]
+      tools: true
       context: 262144
     cmd: >
       ${basalt}
@@ -404,6 +428,8 @@ models:
   # proxy.
   Qwen3.8-flash-next-nvfp4_basalt:
     capabilities:
+      in: [text, image]
+      tools: true
       context: 262144
     cmd: >
       ${basalt}
@@ -547,6 +573,10 @@ models:
   # the live strata model - 146 of 512 experts a layer in VRAM was enough.
   Mistral-5-Nano-mxfp4_basalt:
     capabilities:
+      # v0.3.14 release note for mistral5 on sm_89: text, images, tool
+      # calling, reasoning effort; --vision dynamic is the one image mode.
+      in: [text, image]
+      tools: true
       context: 262144
     cmd: >
       ${basalt}
@@ -564,6 +594,8 @@ models:
       --max-running 2
   Mistral-5-Nano-mxfp4_basalt_uncensored:
     capabilities:
+      in: [text, image]
+      tools: true
       context: 262144
     cmd: >
       ${basalt}
@@ -639,6 +671,9 @@ models:
   # request. First load reads 32.03 GiB; healthCheckTimeout 600 covers it.
   Qwen4-35b-a3b-nvfp4_basalt:
     capabilities:
+      # pack carries its vision tower; --vision dynamic stages it per encode.
+      in: [text, image]
+      tools: true
       context: 262144
     cmd: >
       ${basalt}
@@ -674,6 +709,8 @@ models:
   # flag set for qwen4exp exactly as for the plain pack.
   Qwen4-35b-a3b-nvfp4_basalt_uncensored:
     capabilities:
+      in: [text, image]
+      tools: true
       context: 262144
     cmd: >
       ${basalt}
@@ -714,6 +751,9 @@ models:
   # ~/.cache/rusting_strata/strata-*.json and later runs read it.
   Qwen3.8-flash-next-iq3_s_rs:
     capabilities:
+      # rustingstrata: --mmproj passed -> image; OpenAI tool calls supported.
+      in: [text, image]
+      tools: true
       context: 262144
     cmd: >
       ${rustingstrata}
@@ -769,6 +809,12 @@ models:
   # xhigh, default xhigh) goes through chat_template_kwargs per request.
   Muse-Glimmer-1.5-30B-iq4_xs:
     capabilities:
+      # text-only today (--no-mmproj, projector needs llama.cpp #35153).
+      # tools intentionally omitted: built-in template's tool support is
+      # unverified here, and this entry runs llama-server (owned_by llamacpp),
+      # so llama-swap >= v258 auto-discovery probes /props on load and fills
+      # chat_template_caps.supports_tools itself.
+      in: [text]
       context: 262144
     cmd: >
       ${default-llama}

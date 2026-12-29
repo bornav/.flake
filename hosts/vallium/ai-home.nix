@@ -28,6 +28,12 @@
     # force = true;
     # mutable = true;
   };
+  # The maya llama-swap entry's launcher scripts + engine config (the zbook
+  # gufo pattern). Whole-DIR source on purpose: per-file links would split the
+  # scripts across store paths and the launcher finds guard.sh beside itself
+  # ($D/guard.sh). Exec bits live in the repo (chmod +x), which home-manager
+  # copies into the store.
+  home.file.".llama/maya".source = ./llama-maya;
   # home.file.".config/opencode/opencode.json" = {
   #   source = ./opencode-config.json;
   # };
