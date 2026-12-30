@@ -26,17 +26,20 @@
 # ~4.3 GiB footprint pushed host_available to ~1.3 GiB and every request was
 # rejected 503 insufficient_memory. Dropping the BIOS carve to 4 GiB lifts
 # host MemTotal to 58.6 GiB: the model now serves WITH the desktop up at
-# ~80 tok/s decode with --speculative mtp / ~274 tok/s prefill (context
-# 16384), host_available ~9.5-10.8 GiB -- comfortable, not razor-thin.
+# ~80 tok/s decode with --speculative mtp / ~274 tok/s prefill, host_available
+# ~5.7-10.8 GiB depending on context -- comfortable, not razor-thin.
 # (Headless at the 16 GiB carve also worked, ~3.4 GiB available, but that
 # was a workaround, not the fix.)
 # REQUIRES: BIOS "dedicated video memory" <= 4 GiB (4 GiB verified working;
 # lower = more host RAM = more headroom). ttm.pages_limit=55 GiB is fine and
 # needs no change -- the model's 42.6 GiB GTT fits well under it, and host
 # RAM is the real bound. CAVEATS: (1) llama-swap swaps it against the
-# Qwen4-35B-A3B entries (one at a time, as intended); (2) context capped at
-# 16384. --speculative mtp is ON and is a clear win (~80 vs ~41 tok/s, see
-# NOTE 3).
+# Qwen4-35B-A3B entries (one at a time, as intended); (2) context 229376,
+# the largest that fits with margin (measured 2026-12-30: 245760 misses by
+# ~1.7 MiB of device state, 262144 is a coin-flip at the boundary -- the
+# request-state claim scales ~39 KiB/token and only ~9.0-9.6 GiB of device
+# memory is left after weights+mmproj+MTP). --speculative mtp is ON and is
+# a clear win (~80 vs ~41 tok/s, see NOTE 3).
 #
 # Runtime: ghcr.io/gufo-org/toolboxes/gufo-runtime:0.37.0 (gufo 0.37.0,
 # 684b716, Extension API 0.3.47). Pinned, NOT :edge and NOT :latest:
@@ -111,7 +114,7 @@ podman run --rm --pull=missing --name $NAME --init \
  --model flash-next-exl3-2bpw \
  --served-model-name $SERVED \
  --speculative mtp \
- --host 0.0.0.0 --port 8080 --context 16384 --sessions 1 \
+ --host 0.0.0.0 --port 8080 --context 229376 --sessions 1 \
  --cache-ram-bytes off \
  --cache-disk /cache --cache-disk-bytes 8589934592 &
 # NOTE 1: --cache-ram-bytes off is REQUIRED on this box, not a preference:
