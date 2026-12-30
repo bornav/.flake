@@ -674,13 +674,13 @@ models:
       # pack carries its vision tower; --vision dynamic stages it per encode.
       in: [text, image]
       tools: true
-      context: 262144
+      context: 524288
     cmd: >
       ${basalt}
       /home/user/projects/ai/models/BASALT/Qwen4-35B-A3B-NVFP4.basalt
       --host 0.0.0.0 --port ${PORT}
       --allowed-host vallium.nix.internal --allowed-host vallium.nb.internal
-      --max-context 262144
+      --max-context 524288
       --kv int8
       --vision dynamic
       --drafter dflash2
@@ -691,9 +691,9 @@ models:
       --pool-workers 15
       --vram-reserve-mib 544
       --ram-reserve-mib 8192
-      --max-running 4
       --temperature 1.0
       --top-p 0.95
+    # --max-running 4
   # Same entry duplicated for the uncensored pack: an exact byte-for-byte copy
   # of the entry above, with only the model path and key changed.
   # Pack: /home/user/projects/ai/models/BASALT/Qwen4-35B-A3B-abliterated-NVFP4.basalt
