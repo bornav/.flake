@@ -14,24 +14,29 @@
 # never fits this 64 GB box, but the EXL3 2.05 bpw checkpoint does -- the
 # 26.2 GB n-gram table is read from disk per token and never enters GPU
 # memory. The gufo maintainer's own note on #454: "On 64 GB, even 2.05 bpw
-# is at the limit" -- and on this box it is EXACTLY at the limit: it serves,
-# but only headless and only with nothing heavy running beside it.
-# VERDICT (measured live 2026-12-30): WORKS HEADLESS. Booted into a headless
-# target (no Plasma/Thorium), the model loads (~30 s) and serves stably:
-# 42.9 tok/s decode, ~198 tok/s prefill at context 16384, repeated
-# completions + a 512-token generation all OK. WHY headless matters: on
-# Strix Halo the GTT pool and host RAM are the same physical memory, so the
-# desktop session's ~4.3 GiB footprint competes with the model's weight
-# upload and INFLATES its resident allocation (44.3 GiB with desktop vs
-# 42.6 GiB headless). gufo 0.37.0 hardcodes a 4 GiB host-memory reserve
-# (kHostSnapshotHeadroomBytes; not configurable until gufo 0.41+'s
-# --cache-ram-reserve-bytes, which this extension's pinned headers preclude).
-# With the desktop up, host_available drops to ~1.3 GiB and every request is
-# rejected 503 insufficient_memory (~2.7 GiB short); headless keeps it at
-# ~3.4 GiB and admissions pass. CAVEATS: (1) tight -- host_available hovers
-# ~2.9-3.7 GiB, so don't run anything memory-heavy beside it; (2) llama-swap
-# swaps it against the Qwen4-35B-A3B entries (one at a time, as intended);
-# (3) context capped at 16384; (4) --speculative stays off (see NOTE 3).
+# is at the limit" -- true at the DEFAULT 16 GiB BIOS VRAM carve, but fixed
+# by dropping the carve. VERDICT (measured live 2026-12-30): WORKS, and with
+# the DESKTOP UP once the BIOS carve is lowered. The catch: on Strix Halo
+# the GTT pool and host RAM are the same physical memory, and the BIOS
+# "dedicated video memory" carve removes RAM from the host entirely. At the
+# default 16 GiB carve, host MemTotal is only 46.8 GiB; the model's ~42.6 GiB
+# GTT allocation + gufo 0.37.0's hardcoded 4 GiB host reserve (not
+# configurable until gufo 0.41+'s --cache-ram-reserve-bytes, which this
+# extension's pinned headers preclude) leaves ~0.2 GiB, so the desktop's
+# ~4.3 GiB footprint pushed host_available to ~1.3 GiB and every request was
+# rejected 503 insufficient_memory. Dropping the BIOS carve to 4 GiB lifts
+# host MemTotal to 58.6 GiB: the model now serves WITH the desktop up at
+# ~80 tok/s decode with --speculative mtp / ~274 tok/s prefill (context
+# 16384), host_available ~9.5-10.8 GiB -- comfortable, not razor-thin.
+# (Headless at the 16 GiB carve also worked, ~3.4 GiB available, but that
+# was a workaround, not the fix.)
+# REQUIRES: BIOS "dedicated video memory" <= 4 GiB (4 GiB verified working;
+# lower = more host RAM = more headroom). ttm.pages_limit=55 GiB is fine and
+# needs no change -- the model's 42.6 GiB GTT fits well under it, and host
+# RAM is the real bound. CAVEATS: (1) llama-swap swaps it against the
+# Qwen4-35B-A3B entries (one at a time, as intended); (2) context capped at
+# 16384. --speculative mtp is ON and is a clear win (~80 vs ~41 tok/s, see
+# NOTE 3).
 #
 # Runtime: ghcr.io/gufo-org/toolboxes/gufo-runtime:0.37.0 (gufo 0.37.0,
 # 684b716, Extension API 0.3.47). Pinned, NOT :edge and NOT :latest:
@@ -105,6 +110,7 @@ podman run --rm --pull=missing --name $NAME --init \
  $IMG gufo serve llm \
  --model flash-next-exl3-2bpw \
  --served-model-name $SERVED \
+ --speculative mtp \
  --host 0.0.0.0 --port 8080 --context 16384 --sessions 1 \
  --cache-ram-bytes off \
  --cache-disk /cache --cache-disk-bytes 8589934592 &
@@ -117,11 +123,14 @@ podman run --rm --pull=missing --name $NAME --init \
 # but NOT on the pinned 0.37.0 runtime (it aborts with "Unknown option");
 # --cache-disk-staging-bytes is likewise ignored by 0.37.0 (option_ignored
 # warning, 8 MiB staging default), so both are left out.
-# NOTE 3: --speculative is left OFF. Measured 2026-12-30: the MTP draft
-# head inflates the device allocation (44188 MiB vs 42619 MiB nospec headless),
-# pushing host_available under the 4 GiB reserve and breaking admissions even
-# headless. MTP would only help on a box with real headroom to spare. The
-# 40g --memory cap and guard.sh FLOOR_GIB=1.0/HARD_GIB=0.3 are kept as a
-# backstop: the guard stops the container before the kernel OOM-killer does
-# if something beside the model eats the headroom it needs to serve.
+# NOTE 3: --speculative mtp is ON (re-enabled 2026-12-30 after the BIOS carve
+# fix). Measured: with the 4 GiB carve the MTP draft head fits comfortably
+# (device 46.6 GiB, host_available ~9.5 GiB during generation) and nearly
+# DOUBLES throughput -- 80.7 tok/s decode with MTP (draft acceptance 94/108)
+# vs ~41 tok/s without. At the old 16 GiB carve MTP inflated the device
+# allocation under the 4 GiB reserve and broke admissions; with the carve
+# dropped it is a clear win. The 40g --memory cap and guard.sh
+# FLOOR_GIB=1.0/HARD_GIB=0.3 remain as a backstop: the guard stops the
+# container before the kernel OOM-killer does if something beside the model
+# eats the headroom it needs to serve.
 wait $!

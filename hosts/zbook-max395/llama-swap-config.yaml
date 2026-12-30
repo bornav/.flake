@@ -239,18 +239,20 @@ models:
   # contract as the two entries above; the script pins the gufo 0.37.0
   # runtime + the installed qwen38_flash_next_exl3 extension (see header).
   #
-  # VERDICT (measured live 2026-12-30): WORKS, HEADLESS ONLY. Booted into a
-  # headless target the model loads (~30 s) and serves stably at 42.9 tok/s
-  # decode / ~198 tok/s prefill (context 16384), repeated completions and a
-  # 512-token generation all OK. On Strix Halo the GTT pool and host RAM are
-  # the same memory, so the desktop's ~4.3 GiB footprint inflates the model's
-  # resident allocation (44.3 vs 42.6 GiB headless) and pushes host_available
-  # under gufo 0.37.0's hardcoded 4 GiB reserve -> 503 insufficient_memory
-  # with the desktop up; headless clears it (~3.4 GiB available). CAVEATS:
-  # tight headroom (~2.9-3.7 GiB) so run nothing memory-heavy beside it;
-  # llama-swap swaps it against the Qwen4-35B entries (one at a time, as
-  # intended); context capped at 16384; --speculative off. See the script
-  # header and guard-llamaswap-flash-next.log.
+  # VERDICT (measured live 2026-12-30): WORKS, DESKTOP + HEADLESS, once the
+  # BIOS "dedicated video memory" carve is dropped to 4 GiB. On Strix Halo
+  # the GTT pool and host RAM are the same memory; the default 16 GiB carve
+  # left host MemTotal at 46.8 GiB, and the model's ~42.6 GiB GTT allocation
+  # + gufo 0.37.0's hardcoded 4 GiB reserve left ~0.2 GiB, so the desktop's
+  # ~4.3 GiB footprint pushed host_available to ~1.3 GiB -> 503
+  # insufficient_memory. At a 4 GiB carve host MemTotal is 58.6 GiB and the
+  # model serves WITH the desktop up at ~80 tok/s decode (--speculative mtp,
+  # draft acceptance ~87%) / ~274 tok/s prefill (context 16384),
+  # host_available ~9.5-10.8 GiB -- comfortable. ttm.pages_limit=55 GiB needs
+  # no change (the model's GTT fits well under it; host RAM is the real
+  # bound). CAVEATS: llama-swap swaps it against the Qwen4-35B entries (one
+  # at a time, as intended); context capped at 16384. See the script header
+  # and guard-llamaswap-flash-next.log.
   Qwen3.8-Flash-Next-EXL3:
     capabilities:
       # mmproj-BF16.gguf ships with the model install; the entry serves
