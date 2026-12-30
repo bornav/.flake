@@ -232,3 +232,33 @@ models:
     checkEndpoint: /v1/models
     proxy: "http://127.0.0.1:${PORT}"
     unloadTimeout: 30
+
+  # Qwen3.8 Flash-Next on Gufo, the EXL3 path (gufo-org/gufo#454). The
+  # UD-Q4_K_XL GGUF (104 GiB) never fits this 64 GB box; turboderp's EXL3
+  # 2.05 bpw checkpoint is what #454 was closed with. Same external script
+  # contract as the two entries above; the script pins the gufo 0.37.0
+  # runtime + the installed qwen38_flash_next_exl3 extension (see header).
+  #
+  # VERDICT (measured live 2026-12-30): WORKS, HEADLESS ONLY. Booted into a
+  # headless target the model loads (~30 s) and serves stably at 42.9 tok/s
+  # decode / ~198 tok/s prefill (context 16384), repeated completions and a
+  # 512-token generation all OK. On Strix Halo the GTT pool and host RAM are
+  # the same memory, so the desktop's ~4.3 GiB footprint inflates the model's
+  # resident allocation (44.3 vs 42.6 GiB headless) and pushes host_available
+  # under gufo 0.37.0's hardcoded 4 GiB reserve -> 503 insufficient_memory
+  # with the desktop up; headless clears it (~3.4 GiB available). CAVEATS:
+  # tight headroom (~2.9-3.7 GiB) so run nothing memory-heavy beside it;
+  # llama-swap swaps it against the Qwen4-35B entries (one at a time, as
+  # intended); context capped at 16384; --speculative off. See the script
+  # header and guard-llamaswap-flash-next.log.
+  Qwen3.8-Flash-Next-EXL3:
+    capabilities:
+      # mmproj-BF16.gguf ships with the model install; the entry serves
+      # vision once the first image request arrives (auto-discovered).
+      in: [text, image]
+      tools: true
+      context: 16384
+    cmd: /home/user/.llama/gufo/llamaswap-gufo-flash-next.sh ${PORT}
+    checkEndpoint: /v1/models
+    proxy: "http://127.0.0.1:${PORT}"
+    unloadTimeout: 30
