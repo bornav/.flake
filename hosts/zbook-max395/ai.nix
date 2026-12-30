@@ -122,6 +122,20 @@
       # guard.sh (seen live: "/nix/store/guard.sh: No such file"). A dir
       # source keeps both scripts in one store dir, siblings intact.
       home.file.".llama/gufo".source = ./llama-gufo;
+      # Rootless podman/crun resolve newuidmap/newgidmap via PATH. On this box
+      # the ONLY privileged copies live in /run/wrappers/bin (file caps
+      # cap_setuid,cap_setpcap=ep; the store symlinks sit on a nosuid mount),
+      # and the llama-swap unit PATH carries only the store ones -> "newuidmap:
+      # write to uid_map failed: Operation not permitted" whenever podman must
+      # create a fresh rootless userns (live 2026-12-29; masked while a podman
+      # pause process keeps the old namespace alive). The launch script now
+      # prepends /run/wrappers/bin to PATH, and this pin makes the lookup
+      # PATH-independent for every rootless podman invocation under this user.
+      home.file.".config/containers/containers.conf".text = ''
+        [engine]
+        newuidmap = "/run/wrappers/bin/newuidmap"
+        newgidmap = "/run/wrappers/bin/newgidmap"
+      '';
       home.file.".config/opencode/opencode.json" = {
         source = ./opencode-config.json;
         # force = true;

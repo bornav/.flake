@@ -140,7 +140,8 @@
         StrictHostKeyChecking no
         IdentityFile /home/user/.ssh/id_local
     Host rke2-local-cp-01
-        HostName rke2-local-cp-01.local.icylair.com
+        HostName 10.2.13.11
+        # HostName rke2-local-cp-01.local.icylair.com
         # HostName 2a01:4f8:c012:c800::1
         Port 22
         User root
@@ -149,7 +150,8 @@
         # IdentityFile /home/user/.ssh/cdn_key_pwless
         IdentityFile /home/user/.ssh/id_local
     Host rke2-local-node-01
-        HostName rke2-local-node-01.local.icylair.com
+        HostName 10.2.13.101
+        # HostName rke2-local-node-01.local.icylair.com
         # HostName 2a01:4f8:c012:c800::1
         Port 22
         User root
@@ -158,7 +160,8 @@
         # IdentityFile /home/user/.ssh/cdn_key_pwless
         IdentityFile /home/user/.ssh/id_local
     Host rke2-local-node-02
-        HostName rke2-local-node-02.local.icylair.com
+        HostName 10.2.13.102
+        # HostName rke2-local-node-02.local.icylair.com
         # HostName 2a01:4f8:c012:c800::1
         Port 22
         User root
@@ -167,7 +170,8 @@
         # IdentityFile /home/user/.ssh/cdn_key_pwless
         IdentityFile /home/user/.ssh/id_local
     Host rke2-local-node-03
-        HostName rke2-local-node-03-secured.local.icylair.com
+        HostName 10.2.13.103
+        # HostName rke2-local-node-03-secured.local.icylair.com
         # HostName 2a01:4f8:c012:c800::1
         Port 22
         User root

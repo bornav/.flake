@@ -24,7 +24,13 @@
 # Hardened like Strata, except networking: the image has no python/socat for a unix-socket bridge, so the port is
 # published on 127.0.0.1 only via pasta. Read-only root, all caps dropped, no-new-privileges, --memory cap,
 # explicit RAM cache (no auto sizing), no memlock change. guard.sh (copy of Strata's) kills it near the memory edge.
-# 2026-12-22: 4 sessions x 262144 (was 2; ~22 GiB KV at 23 KB/token, est. ~7 GiB MemAvailable left, peak not measured yet).
+# 2026-12-29: 1 session x full 262144, per user request. History: kernel 7.4
+# (gen 48+) shrank amdgpu's GTT pool 56 -> 44.6 GiB, killing the old 4x262144
+# ("request-state claim exceeds state capacity: ... only 12.9 GiB available";
+# gufo preallocates request state, ~8.0 GiB per 262144 session, at startup).
+# 1x262144 verified to load: 34.9/44.6 GiB device used, ~5.9 GiB spare, 6.3 s.
+# Concurrency is 1; gufo queues the rest (--max-pending, default 16) and a
+# session frees as soon as its request finishes.
 # 2026-12-22: restart-safe disk cache (volume gufo-qwen4-cache, 8 GiB, 512 MiB staging, 7d max age), RAM cache stays 2 GiB.
 # Measured 2026-12-21 vs strix llama.cpp + MTP: decode 1.6-2.3x, prefill 1.4-2x, agentic quality on par.
 #
@@ -44,7 +50,15 @@
 set -u
 # guard against a PATH-less caller (systemd units get a minimal PATH; the
 # system profile is where podman/awk/pasta live).
-PATH="$PATH:/run/current-system/sw/bin"
+# /run/wrappers/bin MUST come FIRST: it is the only place newuidmap/newgidmap
+# carry privileges (file caps cap_setuid,cap_setpcap=ep on this box). The
+# /run/current-system/sw/bin copies are plain store symlinks on a nosuid mount,
+# and crun resolves the helpers via PATH: with only the store on PATH, rootless
+# podman dies with "newuidmap: write to uid_map failed: Operation not permitted"
+# (bit live 2026-12-29; it only surfaces when podman must create a FRESH rootless
+# userns -- a still-live "podman pause" process lets it reuse the old namespace
+# and hides the broken lookup, which is why it looked intermittent).
+PATH="/run/wrappers/bin:$PATH:/run/current-system/sw/bin"
 export PATH
 # podman + crun need XDG_RUNTIME_DIR pointing at a dir this uid can write,
 # and it must EXIST: users cannot mkdir /run/user/<uid> under root-owned
@@ -99,7 +113,7 @@ podman run --rm --pull=never --name $NAME --init \
  --mmproj $GM/mmproj-BF16.gguf \
  --served-model-name $SERVED \
  --speculative dflash2 --dflash-model $GM/Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf \
---host 0.0.0.0 --port 8080 --context 262144 --sessions 4 \
+--host 0.0.0.0 --port 8080 --context 262144 --sessions 1 \
 --cache-ram-bytes 2147483648 \
 --cache-disk /cache --cache-disk-bytes 8589934592 --cache-disk-staging-bytes 536870912 --cache-disk-max-age 7d &
 wait $!
