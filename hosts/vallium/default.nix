@@ -182,6 +182,7 @@
       # songrec gsettings-desktop-schemas gsettings-qt
       # lact2
       #
+      kdiskmark
       xkill
       xeyes
 

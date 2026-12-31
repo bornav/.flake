@@ -42,6 +42,13 @@
         IdentitiesOnly yes
         StrictHostKeyChecking no
         IdentityFile /home/user/.ssh/id_local
+    Host hostkey-01
+        HostName hostkey-01.cloud.icylair.com
+        Port 22
+        User root
+        IdentitiesOnly yes
+        StrictHostKeyChecking no
+        IdentityFile /home/user/.ssh/id_local
     Host oracle-bv1-1
         HostName oracle-bv1-1.cloud.icylair.com
         Port 22
