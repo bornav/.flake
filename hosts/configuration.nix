@@ -63,6 +63,7 @@
       # dbus-broker
       iperf3
       lsof
+      cpak # new packagemanager im trying
     ];
   };
   programs.mtr.enable = true;

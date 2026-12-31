@@ -41,7 +41,7 @@
 #   the PATH line below is only the fallback for manual runs from a login shell.
 #
 # Model files: the SAME artifacts the running unbiased-strata entry
-# "Qwen3.8-flash-next-iq3_s_v" uses (/home/user/projects/ai/models/IQ3_S/new:
+# "Qwen3.8-flash-next-iq3_s_v" uses (/home/user/projects/ai/models/GGUF/QWEN/38FN/IQ3_S/new:
 # pack, mtp-bf16/rt, expert-profile; shards beside them). The pack/index/expert-
 # profile formats were verified readable by maya 1.2.36 (same iq_pack.py lineage,
 # STRP v1 48x512 profile, 19-field index rows).

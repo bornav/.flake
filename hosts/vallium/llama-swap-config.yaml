@@ -50,7 +50,7 @@ models:
       context: 102032
     cmd: >
       ${ninfer}
-      /home/user/projects/ai/models/ninfer/v2/qwen3_8_27b.ninfer
+      /home/user/projects/ai/models/ninfer/v3/qwen3_8_27b.ninfer
       --model-id Qwen3.8-ninfer
       --host 0.0.0.0
       --port ${PORT}
@@ -73,7 +73,7 @@ models:
       context: 200704
     cmd: >
       ${ninfer}
-      /home/user/projects/ai/models/ninfer/v2/qwen3_8_27b.ninfer
+      /home/user/projects/ai/models/ninfer/v3/qwen3_8_27b.ninfer
       --model-id Qwen3.8-ninfer196
       --host 0.0.0.0
       --port ${PORT}
@@ -99,68 +99,19 @@ models:
     cmd: >
       ${unbiased-strata}
       --engine strata
-      --model /home/user/projects/ai/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
-      --mmproj /home/user/projects/ai/models/IQ3_S/new/vision/mmproj-Qwen3.8-Flash-Next-BF16.gguf
+      --model /home/user/projects/ai/models/GGUF/QWEN/38FN/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
+      --mmproj /home/user/projects/ai/models/GGUF/QWEN/38FN/IQ3_S/new/vision/mmproj-Qwen3.8-Flash-Next-BF16.gguf
       --image-min-tokens 1024 --image-max-tokens 1024
       --host 0.0.0.0 --port ${PORT}
-      -- --pack /home/user/projects/ai/models/IQ3_S/new/pack
-         --native /home/user/projects/ai/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
-         --ple-gguf /home/user/projects/ai/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf
+      -- --pack /home/user/projects/ai/models/GGUF/QWEN/38FN/IQ3_S/new/pack
+         --native /home/user/projects/ai/models/GGUF/QWEN/38FN/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
+         --ple-gguf /home/user/projects/ai/models/GGUF/QWEN/38FN/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf
          --spec 4 --spec-min-p 0.5 --prefill auto
-         --expert-profile /home/user/projects/ai/models/IQ3_S/new/pack/expert-profile.bin
+         --expert-profile /home/user/projects/ai/models/GGUF/QWEN/38FN/IQ3_S/new/pack/expert-profile.bin
          --expert-cache auto
-         --mtp /home/user/projects/ai/models/IQ3_S/new/mtp-bf16/rt
+         --mtp /home/user/projects/ai/models/GGUF/QWEN/38FN/IQ3_S/new/mtp-bf16/rt
          --vision --max-context 262144
          --ple-io ram
-         --pool-workers 15
-         --kv int8
-         --kv-grow
-         --vram-reserve-mib 832
-  # Unsloth UD-IQ4_XS at revision 38bb39e - the smallest Q4 of
-  # unsloth/Qwen3.8-Flash-Next-GGUF, pinned to the revision the engine validates.
-  # Unsloth re-quantized the repo on 2026-11-13 and the current `main` UD-IQ4_XS
-  # puts Q5_0 in 32% of the expert bytes, which tools/strata_inspect.py refuses
-  # ("a quantization no file PolyStrata runs uses"); 38bb39e is the set whose
-  # verdict is "known". Do not repoint the paths at a re-download from `main`.
-  # Same strata engine as iq3_s_v; differences from that entry, and why:
-  # - three shards, shard 1 is metadata only (0 tensors); iq_pack.py and the
-  #   engine find shards 2-3 from shard 1's name, so --native names shard 1 only.
-  # - --ple-gguf = shard 2: it holds per_layer_token_embd.weight (IQ4_NL,
-  #   26.8 GiB), exactly as IQ3_S's shard 2 does. The engine resolves it by name
-  #   without the flag, but spelling it out is free insurance and self-documenting.
-  # - --ple-io direct, not ram: IQ3_S pins the whole PLE table in RAM next to
-  #   50.3 GiB of experts; UD-IQ4_XS adds 55.4 GiB of experts, so pinning
-  #   26.8 GiB of PLE on top of that risks the allocation. direct reads the
-  #   table from SSD without RAM/file-cache and is the engine's default. If a
-  #   run shows the PLE reads to be the bottleneck, --ple-io ram is the IQ3_S
-  #   behaviour to try.
-  # - the pack is built with iq_pack.py --compat-bf16 (Unsloth stores ~195 small
-  #   projections Q8_0 where the engine wants BF16) and WITHOUT experts.bin; the
-  #   experts are read from the GGUFs in place. See README.md in that folder.
-  # - the mtp/ and vision/ directories are the base model's, reused byte for byte
-  #   from IQ3_S/new (the draft head and the BF16 projector are quant-independent).
-  Qwen3.8-flash-next-iq4_xs_v:
-    capabilities:
-      # same strata engine + --vision as iq3_s_v above
-      in: [text, image]
-      tools: true
-      context: 262144
-    cmd: >
-      ${unbiased-strata}
-      --engine strata
-      --model /home/user/projects/ai/models/IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf
-      --mmproj /home/user/projects/ai/models/IQ4_XS/vision/mmproj-Qwen3.8-Flash-Next-BF16.gguf
-      --image-min-tokens 1024 --image-max-tokens 1024
-      --host 0.0.0.0 --port ${PORT}
-      -- --pack /home/user/projects/ai/models/IQ4_XS/pack
-         --native /home/user/projects/ai/models/IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf
-         --ple-gguf /home/user/projects/ai/models/IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00002-of-00003.gguf
-         --spec 4 --spec-min-p 0.5 --prefill auto
-         --expert-profile /home/user/projects/ai/models/IQ4_XS/pack/expert-profile.bin
-         --expert-cache auto
-         --mtp /home/user/projects/ai/models/IQ4_XS/mtp-bf16/rt
-         --vision --max-context 262144
-         --ple-io direct
          --pool-workers 15
          --kv int8
          --kv-grow
@@ -197,9 +148,9 @@ models:
   # Basalt-RTX40-v0.3.14). It reads `.basalt` packs, format version 2 only,
   # and GSQ-RCO IQ3_S is one of its supported pack families
   # (docs/changelog/0.1.0.md). Pack:
-  #   /home/user/projects/ai/models/BASALT/Qwen3.8-FN-GSQ-RCO-IQ3_S.basalt
+  #   /home/user/projects/ai/models/BASALT/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S.basalt
   # from huggingface.co/willfalco/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-Basalt - the
-  # ISTA-DASLab GSQ-RCO IQ3_S GGUF (the same bytes as ../IQ3_S/) copied byte for
+  # ISTA-DASLab GSQ-RCO IQ3_S GGUF (the same bytes as ../GGUF/QWEN/38FN/IQ3_S/) copied byte for
   # byte, plus the tuned MTP drafter and the vision projector. That repo also has
   # -Q8NG.basalt (105.5 GiB): the n-gram table as Q8_0 instead of IQ4_NL, lower
   # KLD, same speed, +24 GiB of disk.
@@ -240,10 +191,10 @@ models:
   #   MTP drafter). There is no --spec-min-p: the window size adapts per
   #   request against a threshold of its own. Drafting is exact - output is
   #   identical to plain decoding's - so no lossy flag is on. --drafter mtp
-  #   pins the pack's MTP drafter: the pack gained a `dflash2` section on
-  #   2026-12-22 (see Qwen3.8-flash-next-iq3_s_v_basalt-dflash2 below), and a pack
-  #   that has one defaults to the block drafter, so without this pin the
-  #   entry would have silently switched drafters.
+  #   pins the pack's MTP drafter explicitly. (The sibling DFlash 2 entry was
+  #   removed 2026-12-31: the 88.2 GB pack with the attached dflash2 section is
+  #   not on disk - this entry serves the original 87.6 GB pack, which has no
+  #   dflash2 section; the pin stays so the drafter choice is explicit.)
   # - --prefill auto: strata's value and the default; spelled out for parity.
   #   The chunk cap is 16,384 tokens for this pack (65,536 only for expert
   #   blobs above 1.5 MiB, like NVFP4, when experts stream);
@@ -321,296 +272,6 @@ models:
       --pool-workers 15
       --vram-reserve-mib 256
       --ram-reserve-mib 8192
-  # ---- Basalt-RTX40, the same IQ3_S pack, DFlash 2 block drafter --------------
-  # The sibling of Qwen3.8-flash-next-iq3_s_basalt above - same pack, same
-  # flags - drafted by incoai's DFlash 2 block drafter instead of the pack's
-  # MTP layer. The name mirrors the strata entry Qwen3.8-flash-next-iq3_s_v
-  # because that is the entry this was asked to duplicate with DFlash2
-  # drafting, but it cannot live on unbiased-strata: 0.1.45 (the pinned
-  # package) has no DFlash2 at all - MTP is its only drafter - and upstream
-  # main's DFlash2 is the separate strata-poly-qwen4 runner for Qwen4-35B-
-  # A3B, not Flash-Next. On this box DFlash 2 for Flash-Next means basalt.
-  # - The drafter: huggingface.co/incoai/Qwen3.8-Flash-Next-DFlash2
-  #   (apache-2.0, DFlash2DraftModel BF16 safetensors) at
-  #   models/DRAFTERS/Qwen3.8-Flash-Next-DFlash2, revision
-  #   a22a1744e85c17364dcc54a6a420af7135d4c7f6, model.safetensors sha256
-  #   d6723f2a359eaf33ec0c95f22ae8edda896774020c552296a85e1913b4d3186f,
-  #   1,206,140,008 bytes. Attached to Qwen3.8-FN-GSQ-RCO-IQ3_S.basalt on
-  #   2026-12-22 with the engine's own converter:
-  #   tools/convert/convert.py --drafter DIR --into PACK --undo-dir
-  #   BASALT/Qwen3.8-FN-GSQ-RCO-IQ3_S-dflash2.undo (append-only: no other
-  #   section moved; --roll-back --into PACK --undo-dir DIR restores the
-  #   pack bit for bit). The pack is now 88,199,638,115 bytes, 19 sections;
-  #   every section's SHA-256 re-verified after the append.
-  # - What it is: five sliding-window draft layers at the target's 2560
-  #   width, reading the target's layers 5/15/25/35/45, drafting a causal
-  #   block of 8 in one pass with the selector tracing one path through
-  #   each position's top-16 candidates. Stored as the 546,675,200-byte
-  #   `dflash2` section, projections as NVFP4 planes where they fit. The
-  #   drafter only shapes drafts and the target verifies every one, so the
-  #   rounding costs no output: greedy stays bitwise plain decoding's.
-  #   Costs about 0.5 GiB extra VRAM on top of the sibling entry's
-  #   footprint; --vram-reserve-mib stays 832 and the expert cache sizes
-  #   itself around the drafter.
-  # - --drafter dflash2: the plain block drafter. With the section in the
-  #   pack it is also the engine's default, which is exactly why the
-  #   sibling entry above now pins --drafter mtp.
-  # - --spec 8: the block drafter's default window (the last accepted token
-  #   plus up to 7 drafts) - one wider than the sibling entry's 4, since
-  #   DFlash 2 drafts the whole block in one pass and the wider window is
-  #   where it pays (structured output best, prose least).
-  # Everything else is the sibling entry's flags verbatim; its comment
-  # block explains each. Goes live with the next home-manager rebuild
-  # (-watch-config picks the file up once the symlink points at the new one).
-  Qwen3.8-flash-next-iq3_s_v_basalt-dflash2:
-    capabilities:
-      in: [text, image]
-      tools: true
-      context: 262144
-    cmd: >
-      ${basalt}
-      /home/user/projects/ai/models/BASALT/Qwen3.8-FN-GSQ-RCO-IQ3_S.basalt
-      --host 0.0.0.0 --port ${PORT}
-      --allowed-host vallium.nix.internal --allowed-host vallium.nb.internal
-      --max-context 262144
-      --kv int8
-      --vision dynamic
-      --drafter dflash2
-      --spec 8
-      --prefill auto
-      --expert-cache auto
-      --ple-io ram
-      --pool-workers 15
-      --vram-reserve-mib 832
-      --ram-reserve-mib 8192
-  # ---- Basalt-RTX40, NVFP4 pack ------------------------------------------------
-  # The official NVFP4 pack: Qwen3.8-FN-NVFP4-DQ6_K.basalt, 131,681,979,197
-  # bytes (122.6 GiB) from huggingface.co/jesdga/Qwen3.8-Flash-Next-Basalt -
-  # NVIDIA's checkpoint experts (E2M1 codes + UE4M3 scales per 16, 4.5
-  # bits/weight) kept bit for bit, dense projections Q6_K, tuned drafter and
-  # vision projector inside the file. Downloaded 2026-12-18 with curl resume
-  # next to the IQ3_S pack.
-  # Possible on this GPU: the fork is an sm_89-only build line (RTX 40-series,
-  # L4/L40/L40S, RTX 6000 Ada - docs/platforms.md) and its own Windows-build
-  # quality suite ran this exact pack on an RTX 4090 at 450 W: PPL 3.3119,
-  # KLD 0.0619, top-1 91.79% (docs/platforms.md, "Numerics across the two
-  # builds"). Caveat that shapes the entry: the Blackwell-only FP4 tensor-core
-  # prefill (`mma kind::mxf4nvf4`, precision/qwen38-flash-next.md#prefill) is
-  # NOT in this binary (verified: no mxf4nvf4 string in the sm_89 build).
-  # NVFP4 experts here run the engine's int8 MMQ decode + CPU pool paths, so
-  # versus iq3_s_basalt the win is quality per byte and a denser VRAM tier,
-  # not Blackwell W4A4 prefill speed.
-  # Differences from the iq3_s_basalt entry, and why:
-  # - --ple-io direct (spelled out, engine default), NOT ram: this pack ships
-  #   the n-gram table as Q8_0 (docs/precision/qwen38-flash-next.md: "NVFP4
-  #   n-gram table as Q8_0). Parsed section tables of the two packs: experts
-  #   63.28 vs 46.84 GiB, gguf 55.60 vs 31.03 GiB (the delta is the n-gram
-  #   table: ~51.4 GiB Q8_0 here vs ~26.8 GiB IQ4_NL, the rest of `gguf` is
-  #   ~4 GiB of embeddings/projections/head in both). `ram` would lock ~51.4
-  #   at start beside ~46 GiB of page-locked experts (63.28 minus the ~17 GiB
-  #   VRAM tier) and the ~55 GiB of anonymous memory the desktop already
-  #   holds: ~155 GiB needed against 123 usable - it does not fit, and a
-  #   mlock failure or a swap-thrashed pinned tier is a dead server. direct
-  #   keeps the table off RAM and reads 4 KiB rows from NVMe instead. The
-  #   IQ3_S entry fits the same math (26.8 + ~30 + ~55 + ~3 ~ 115 of 123),
-  #   which is why it can afford `ram` with --ram-reserve-mib 8192.
-  # - --prefill auto, same flag but a different auto cap: NVFP4 expert blobs
-  #   exceed 1.5 MiB (about 2.6 MiB each), so with experts streaming from RAM
-  #   the chunk cap is 65,536 tokens, not 16,384
-  #   (docs/models/qwen38-flash-next.md#long-prompts).
-  # - everything else mirrors iq3_s_basalt and the strata entry: spec 4 on
-  #   the default dmtp drafter, expert-cache auto with the engine's own
-  #   qwen4exp-48x512 profile plus resident-experts, pool-workers 15,
-  #   vram-reserve-mib 832, ram-reserve-mib 8192, kv int8 (measured lossless
-  #   against fp16), vision dynamic (video too via NVDEC).
-  # First load reads 122.6 GiB from SSD; the global healthCheckTimeout 600
-  # covers it. A missing/partial file fails only this model's load, not the
-  # proxy.
-  Qwen3.8-flash-next-nvfp4_basalt:
-    capabilities:
-      in: [text, image]
-      tools: true
-      context: 262144
-    cmd: >
-      ${basalt}
-      /home/user/projects/ai/models/BASALT/Qwen3.8-FN-NVFP4-DQ6_K.basalt
-      --host 0.0.0.0 --port ${PORT}
-      --allowed-host vallium.nix.internal --allowed-host vallium.nb.internal
-      --max-context 262144
-      --kv int8
-      --vision dynamic
-      --spec 4
-      --prefill auto
-      --expert-cache auto
-      --ple-io direct
-      --pool-workers 15
-      --vram-reserve-mib 832
-      --ram-reserve-mib 8192
-  # ---- Basalt-RTX40, Mistral 5 Nano Preview (v0.3.14's new model) -------------
-  # The model Basalt-RTX40 v0.3.14 adds (release 2026-12-19, upstream 0.9.0):
-  # Mistral's Mistral 5 Nano Preview, 95B parameters / ~7B active a token,
-  # from the fork author's pack FahadAlAlawi/Mistral-5-Nano-Basalt-RTX40:
-  #   /home/user/projects/ai/models/BASALT/Mistral-5-Nano-Preview-MXFP4.basalt
-  # 59,214,119,810 B (55.15 GiB), sha256 a4112e81...fcc200 - verified: the
-  # downloaded file's whole-file SHA-256 equals the digest the HF API reports
-  # for the LFS object, AND each of the pack's own 8 section digests from its
-  # header re-hashes clean, so the file is intact end to end (2026-12-19).
-  # (An earlier curl attempt resumed into a half-written .part left by a
-  # second concurrent writer and hashed wrong; it was deleted and the pack
-  # re-fetched with a strict per-range length check. One writer at a time.)
-  # Header range-read of the pack:
-  # magic BASALTMF, version 2, 8 sections, experts 49,627,004,928 B in 29
-  # layout lines (28 MoE + the MTP block) x 512 blobs of 3,342,336 B (3.19
-  # MiB, ggml type 39 = MXFP4), gguf 9,554,886,656 B (the MXFP8/BF16 rest,
-  # embedding and the 3.1 GiB vision tower inside), meta gguf_kv says arch
-  # mistral5, context_length 1,048,576, vision block_count 30. So the engine
-  # this file's macro points at must be >= v0.3.14: mistral5 is not in
-  # 0.3.12's model set, and the installed binary prints v0.3.14 (verified).
-  # What v0.3.14's release note promises on exactly this class of card (RTX
-  # 40-series, sm_89): text, images, tool calling, reasoning effort and the
-  # release's MTP drafter; on an RTX 4080 16 GB with ~51 GiB free RAM and all
-  # experts in RAM: 128.4 tok/s decode at 8K, 115.6 at 256K + vision, 1,886
-  # tok/s prefill at 30,751 tokens. The 4090 here has more VRAM for expert
-  # copies (docs/models/mistral5.md: ~270 of 512 a layer on a 32 GB card;
-  # this box measured 146, see the vram-reserve bullet), so these figures are
-  # the
-  # floor to expect, not the ceiling.
-  # Flags, and why they differ from the two Qwen basalt entries:
-  # - --max-context 262144, not the model's 1,048,576 ceiling: the cache here
-  #   is tiny (docs/models/mistral5.md#memory: the DeltaProduct state does
-  #   not grow; 8 sparse-attention layers keep one FP8 row of 528 B + one
-  #   indexer row of 132 B a position => ~6.4 KB a position: 106 MiB at
-  #   16,384, 1.6 GiB at 262,144 (the doc's own table). At 1M the
-  #   cells cost 6.4 GiB and the card holds only 209 of 512 experts a layer
-  #   (their figure); 262144 matches every other entry in this file and
-  #   their 256K speed row. Raise it per request only with the model idle.
-  # - --kv fp8 spelled out: fp8 is the mistral5 default (the release's own
-  #   rows; docs/models/index.md lists fp8|int8 for this arch). int8 stores
-  #   "the same scales and bytes" - same footprint, unscored for this model
-  #   (docs/precision/mistral5.md), and the v0.3.14 note's 4080 numbers ran
-  #   fp8, so mirror the verified configuration.
-  # - --vision dynamic: the ONE image mode for mistral5 (`--vision cpu` and
-  #   a GPU sidecar are refused; without the flag an image request gets a
-  #   400). The 3.1 GiB BF16 Pixtral tower stages from the pack through
-  #   page-locked RAM and borrows <= 0.85 GiB of the card from the expert
-  #   copies per picture. No video for this model (docs/models/index.md).
-  # - --spec 4: the pack's MTP default for mistral5 (docs/models/index.md:
-  #   "--spec default 4"; the Qwen entries also say 4). Drafting is exact -
-  #   verify keeps plain decoding's tokens (docs/models/mistral5.md#prompt-
-  #   and-decode) - so no lossy flag. --spec 0 turns the drafter off; note
-  #   that changes the expert tier's per-layer count (precision doc), so
-  #   speed comparisons between the two are not apples to apples.
-  # - NO --prefill and NO --prefill-cpu-share, unlike the two Qwen entries:
-  #   both are qwen4exp-only flags (data/flags.toml gates them `models =
-  #   ["qwen4exp"]`), and the engine binary REFUSES them for mistral5 - the
-  #   model check fails with "unknown argument: --prefill (requested --kv
-  #   fp8)" and llama-swap's start dies ("no model passed its checks"). The
-  #   engine's own chunking applies instead: reads longer than 320 rows with
-  #   off-card experts (32 with all on-card) go in chunks of up to 16,384
-  #   rows, shorter reads run as decode windows
-  #   (docs/models/mistral5.md#prompt-and-decode). The Flags section of that
-  #   doc is exactly --max-context, --spec and --kv for this model; the
-  #   32,768/65,536 big-blob auto caps in the flag help are the Qwen path.
-  # - --expert-cache auto + --pool-workers 15: same as the Qwen entries; the
-  #   placement profile is the engine's own data/profiles/mistral5-72x512.prof
-  #   (72 blocks x 512 experts), shipped by this package, so like the Qwen
-  #   entries there is no --expert-profile path to give, and resident-experts
-  #   (the default with a profile) page-locks the expert copy.
-  # - NO --ple-io: mistral5 packs have no engram/n-gram section (the section
-  #   table above has 8 entries, none named engram), so the flag the two
-  #   Qwen entries carry does not apply here.
-  # - --vram-reserve-mib 512, not the Qwen entries' 832: unset, this model
-  #   leaves 512 MiB itself (docs/models/mistral5.md#memory, "Reserve: 512
-  #   MiB of the card stay free beside the copies"); spelled out so the
-  #   expert tier is sized from a known number. Budget on the 4090's 24,564
-  #   MiB: ~4.9 GiB on-card non-expert weights (the 9.55 GiB gguf minus the
-  #   ~1.6 GiB embedding that stays in RAM and the 3.1 GiB tower that stays
-  #   pinned until an encode) + 1.6 GiB KV + 0.2 GiB slot state + 512 MiB
-  #   reserve => the measured outcome (engine log ~/.cache/basalt/
-  #   1d60ae4189ee0485/engine.log, first live load 2026-12-19 15:39): tier
-  #   opened with 16,196 MiB free => 146 of 512 copies a layer (13.18 GiB,
-  #   29%), 4.28 GiB non-expert weights on the card, 46.31 GiB experts pinned
-  #   in RAM (loaded in 5.7 s), 2,436 MiB free with everything loaded. The
-  #   ~16.6 GiB/180-copy estimate read a little high - the encoder staging
-  #   and scratch pools cost more than budgeted. More on-card copies: raise
-  #   --expert-cache above auto, or drop --max-context.
-  # - --ram-reserve-mib 8192, and the real constraint: the pinned expert
-  #   copy is the whole 46.22 GiB experts section + ~1.6 GiB embedding +
-  #   3.1 GiB tower staged on demand ~ 51 GiB, exactly the "about 51 GiB
-  #   free RAM, all experts in RAM" the release note's 4080 run had. This
-  #   box has 128 GiB total, so the entry only fits with the other big
-  #   entries UNLOADED - llama-swap swaps models on request, which is how
-  #   this file already works; and while the strata Qwen server holds its
-  #   ~28 GiB of mlock plus 23 GiB of VRAM (what serves this agent right
-  #   now), a Mistral start would thrash or fail. First load reads 55.15
-  #   GiB from NVMe; the global healthCheckTimeout 600 covers it. If RAM
-  #   ever comes up short, cap the RAM tier with
-  #   `--resident-budget-gib 32` (hottest experts first; the flag refuses a
-  #   value that would leave less than the RAM floor and names the largest
-  #   safe one) and accept the `N experts on SSD (X GiB)` warning.
-  # - --conversation-idle-seconds (new in v0.3.14) left off: with one
-  #   conversation at a time and llama-swap's globalTTL 480 unloading the
-  #   whole server, the engine's 15 s park + RAM tiers already cover it.
-  #   If an abandoned agent turn ever keeps its cells down between llama-
-  #   swap's TTLs, add `--conversation-idle-seconds 300`.
-  # How this was checked, and the lesson: `basalt --list-flags` lists every
-  # engine flag for EVERY model, and `basalt config check` only validates
-  # values, not the per-model gate - so both waved through the qwen-only
-  # --prefill. The real gate is the engine binary's own startup parse, driven
-  # by data/flags.toml's `models = [...]` per flag, which --mock-engine never
-  # runs. The first live llama-swap load caught it ("unknown argument:
-  # --prefill", "no model passed its checks"); the flag is now gone. Re-checked
-  # against the v0.3.14 engine binary directly: the flag set below (minus
-  # --prefill) parses for this model - the engine only stops later, at CUDA
-  # enumeration, in this sandbox (no GPU visible to it); in llama-swap's
-  # service the GPU is visible, so it proceeds. `basalt doctor` (the
-  # /run/current-system/sw/bin wrapper llama-swap execs) reports no problems:
-  # driver 621.73.04 (CUDA 13.5), GPU 0 RTX 4090 (8.9 = sm_89), cuBLAS 13.2.1
-  # from the wrapper's LD_LIBRARY_PATH, the .venv python with uv.lock's
-  # packages. And the first real load ran through llama-swap on 2026-12-19
-  # 15:39: health check passed on :10003, and a chat completion came back
-  # with reasoning_content (the model always thinks). It loaded alongside
-  # the live strata model - 146 of 512 experts a layer in VRAM was enough.
-  Mistral-5-Nano-mxfp4_basalt:
-    capabilities:
-      # v0.3.14 release note for mistral5 on sm_89: text, images, tool
-      # calling, reasoning effort; --vision dynamic is the one image mode.
-      in: [text, image]
-      tools: true
-      context: 262144
-    cmd: >
-      ${basalt}
-      /home/user/projects/ai/models/BASALT/Mistral-5-Nano-Preview-MXFP4.basalt
-      --host 0.0.0.0 --port ${PORT}
-      --allowed-host vallium.nix.internal --allowed-host vallium.nb.internal
-      --max-context 262144
-      --kv fp8
-      --vision dynamic
-      --spec 4
-      --expert-cache auto
-      --pool-workers 15
-      --vram-reserve-mib 512
-      --ram-reserve-mib 8192
-      --max-running 2
-  Mistral-5-Nano-mxfp4_basalt_uncensored:
-    capabilities:
-      in: [text, image]
-      tools: true
-      context: 262144
-    cmd: >
-      ${basalt}
-      /home/user/projects/ai/models/BASALT/NemoChonk-Nano-95B-A7B-Uncensored-MXFP4-MTP.basalt
-      --host 0.0.0.0 --port ${PORT}
-      --allowed-host vallium.nix.internal --allowed-host vallium.nb.internal
-      --max-context 262144
-      --kv fp8
-      --vision dynamic
-      --spec 4
-      --expert-cache auto
-      --pool-workers 15
-      --vram-reserve-mib 512
-      --ram-reserve-mib 8192
-      --max-running 2
   # ---- Basalt-RTX40, Qwen4-35B-A3B (NVFP4) -----------------------------------
   # Qwen's first Qwen4 release, the qwen4exp arch at its own widths (40 layers,
   # 256 routed experts a layer top-8, native 1,048,576 ctx):
@@ -694,43 +355,6 @@ models:
       --temperature 1.0
       --top-p 0.95
     # --max-running 4
-  # Same entry duplicated for the uncensored pack: an exact byte-for-byte copy
-  # of the entry above, with only the model path and key changed.
-  # Pack: /home/user/projects/ai/models/BASALT/Qwen4-35B-A3B-abliterated-NVFP4.basalt
-  # from huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Basalt (Plinth, MIT, an
-  # independent research release; 34,384,266,513 B, sha256
-  # 75c5399dafda59944137ffc470882b0e9fb006957697ee32deadefb84ed36edf, verified
-  # 2026-12-21 - first download passed, no Xet corruption this time). It is a
-  # tensor-transplant/delta-patch abliteration built on the SAME
-  # jesdga/Qwen4-35B-A3B-Basalt NVFP4 file: same size, same BASALTMF v2 header
-  # and 20 sections, and the README ships a delta patch plus MTP patch for it.
-  # So every flag above applies unchanged - same architecture, same widths,
-  # same dflash2/MTP/vision sections in the file - and the engine parses this
-  # flag set for qwen4exp exactly as for the plain pack.
-  Qwen4-35b-a3b-nvfp4_basalt_uncensored:
-    capabilities:
-      in: [text, image]
-      tools: true
-      context: 262144
-    cmd: >
-      ${basalt}
-      /home/user/projects/ai/models/BASALT/Qwen4-35B-A3B-abliterated-NVFP4.basalt
-      --host 0.0.0.0 --port ${PORT}
-      --allowed-host vallium.nix.internal --allowed-host vallium.nb.internal
-      --max-context 262144
-      --kv int8
-      --vision dynamic
-      --drafter dflash2
-      --spec 8
-      --prefill auto
-      --expert-cache auto
-      --ple-io ram
-      --pool-workers 15
-      --vram-reserve-mib 544
-      --ram-reserve-mib 8192
-      --max-running 4
-      --temperature 1.0
-      --top-p 0.95
   # ---- RustingStrata ----------------------------------------------------------
   # pkgs-custom.rustingstrata 1.4.1, pure Rust, reads the GGUF shards directly:
   # pass shard 1 and it finds shard 2 beside it (the same two files the strata
@@ -742,7 +366,7 @@ models:
   # it borrows the embedding + output head from the target):
   #   hf download unsloth/Qwen3.8-Flash-Next-GGUF MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf \
   #     --revision 38bb39ee97821de2c9009abb7e93950eec396e66 \
-  #     --local-dir /home/user/projects/ai/models/MTP
+  #     --local-dir /home/user/projects/ai/models/GGUF/QWEN/38FN/MTP
   # that is the revision this machine's IQ4_XS download pins; the head is
   # quant-independent, so it serves the IQ3_S target too. Without it there is
   # simply no drafting. `--ctx` is the KV size, so 262144 is a big allocation;
@@ -757,100 +381,8 @@ models:
       context: 262144
     cmd: >
       ${rustingstrata}
-      --model /home/user/projects/ai/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
-      --mtp-model /home/user/projects/ai/models/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf
-      --mmproj /home/user/projects/ai/models/IQ3_S/new/vision/mmproj-Qwen3.8-Flash-Next-BF16.gguf
+      --model /home/user/projects/ai/models/GGUF/QWEN/38FN/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
+      --mtp-model /home/user/projects/ai/models/GGUF/QWEN/38FN/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf
+      --mmproj /home/user/projects/ai/models/GGUF/QWEN/38FN/IQ3_S/new/vision/mmproj-Qwen3.8-Flash-Next-BF16.gguf
       --gpu --ctx 262144 --kv q8 --vram-margin 256
       --addr 0.0.0.0:${PORT}
-  # ---- Muse Glimmer 1.5-30B (unsloth UD-IQ4_XS) ------------------------------
-  # Meta's 30B dense vision coder (huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF).
-  # Engine: plain llama.cpp (${default-llama} = pkgs-master.llama-cpp-cuda 1.1.1
-  # b12977) - the only installed engine that runs this arch at all. Verified by
-  # grepping every engine binary: ninfer-serve has no GGUF loader and no
-  # muse-glimmer string (it only takes pre-converted .ninfer artifacts, and the
-  # package ships no converter); basalt-rtx40 and rustingstrata have no
-  # muse-glimmer arch; unbiased-strata bundles llama.cpp's muse-glimmer model
-  # code but its strata engines exist to stream Qwen expert packs - Glimmer is
-  # dense, there is nothing for them to stream. llama.cpp is also the reference
-  # runtime here: Unsloth says they built the original Glimmer support with Meta
-  # and HF on llama.cpp, and the repo's DFlash-2 drafter is llama.cpp-native.
-  # Files in /home/user/projects/ai/models/MUSE_GLIMMER (downloaded 2026-12-19):
-  # - Muse-Glimmer-1.5-30B-UD-IQ4_XS.gguf, 15,678,766,368 B (14.6 GiB, IQ4_XS
-  #   4.25 bpw). Unsloth's KLD table: top-1 94.86%, KLD 0.0312 vs BF16.
-  # - dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf, 1.75 GiB: the DFlash-2 drafter
-  #   (arch "dflash", 5 layers, 2.8B); unsloth measured 24.1-24.8% draft
-  #   acceptance with every Glimmer quant. Loads under --spec-type
-  #   draft-dflash2 (verified on CPU: with --fit on it aborts with
-  #   "dflash requires ctx_other to be set", with --fit off it loads and
-  #   generates - so --fit off here, and the ctx budget sized by hand).
-  # - mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf, 1.91 GiB: DOWNLOADED BUT NOT WIRED
-  #   IN YET. Both 1.5 mmproj files (Q8_0 and BF16) declare
-  #   clip.vision.projector_type = "muse-glimmer-1.5", and that projector only
-  #   exists in llama.cpp master since ggml-org/llama.cpp#35153, merged
-  #   2026-12-18 21:20 UTC (merge commit b4db4ebf). Installed builds predate it
-  #   (verified: server exits "unknown projector type: muse-glimmer-1.5"), so
-  #   this entry is text-only today (--no-mmproj). When the llama-cpp-cuda in
-  #   nixpkgs-master passes that commit, drop --no-mmproj and add
-  #   --mmproj .../mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf
-  #   --no-mmproj-offload (the Q8 projector's 1.91 GiB does not fit on top of
-  #   the VRAM budget below; keep the encoder on CPU or use the 1.55 GiB
-  #   Q4_K_M mmproj offloaded).
-  # VRAM budget on the 4090 (24 GiB), text + drafter, KV q8_0 both:
-  # target weights 14.6 + draft weights 1.75 + target KV 262144 tok over the
-  # 13 full-attention layers (2 KV heads x 128, 6656 B/tok) 1.75 GiB + 39 SWA
-  # layers at the 2048 window 0.04 GiB + draft KV (8 KV heads x 5 layers,
-  # 10240 B/tok) 2.62 GiB = ~20.8 GiB, + CUDA ctx and compute buffers ~1 GiB:
-  # fits with ~2 GiB headroom. That is why --swa-full stays off and the draft
-  # KV is q8_0 too (-ctkd/-ctvd).
-  # Sampling: Meta's defaults, also baked into the GGUF as general.sampling.*
-  # which llama.cpp 1.1.1 reads - spelled out anyway. The chat template is
-  # built into llama.cpp 1.1.1 (common_chat_params_init_muse_glimmer); the GGUF
-  # carries no tokenizer.chat_template. reasoning_effort (low/medium/high/
-  # xhigh, default xhigh) goes through chat_template_kwargs per request.
-  Muse-Glimmer-1.5-30B-iq4_xs:
-    capabilities:
-      # text-only today (--no-mmproj, projector needs llama.cpp #35153).
-      # tools intentionally omitted: built-in template's tool support is
-      # unverified here, and this entry runs llama-server (owned_by llamacpp),
-      # so llama-swap >= v258 auto-discovery probes /props on load and fills
-      # chat_template_caps.supports_tools itself.
-      in: [text]
-      context: 262144
-    cmd: >
-      ${default-llama}
-      -m /home/user/projects/ai/models/MUSE_GLIMMER/Muse-Glimmer-1.5-30B-UD-IQ4_XS.gguf
-      -c 262144
-      --fit off
-      -np 1
-      --no-mmproj
-      --spec-type draft-dflash2
-      --spec-draft-model /home/user/projects/ai/models/MUSE_GLIMMER/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf
-      --spec-draft-n-max 3
-      -ctkd q8_0 -ctvd q8_0
-      --temp 1.0 --top-p 0.95 --top-k 64
-  # Qwen3.8-flash-next-iq3_s_low:
-  #   capabilities:
-  #     context: 262144
-  #   cmd: >
-  #     ${unbiased-strata}
-  #     --model /home/user/projects/ai/models/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
-  #     --pack /home/user/git/UnbiasedStrata/build/pack-iq3-s
-  #     --mtp /home/user/git/UnbiasedStrata/build/mtp-bf16/rt
-  #     --ctx 262144
-  #     --threads 24
-  #     --host 0.0.0.0
-  #     --port ${PORT}
-  #     -- --mmap-experts --resident-budget-gib 16 --ple-io direct
-  # Qwen3.8-flash-next-iq3_s_v: old
-  #   capabilities:
-  #     context: 262144
-  #   cmd: >
-  #     ${unbiased-strata}
-  #     --model /home/user/projects/ai/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
-  #     --pack /home/user/projects/ai/models/IQ3_S/pack
-  #     --mtp /home/user/projects/ai/models/IQ3_S/mtp-bf16/rt
-  #     --mmproj /home/user/projects/ai/models/IQ3_S/vision/mmproj-Qwen3.8-Flash-Next-BF16.gguf
-  #     --ctx 262144
-  #     --threads 24
-  #     --host 0.0.0.0
-  #     --port ${PORT}
