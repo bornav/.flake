@@ -386,3 +386,62 @@ models:
       --mmproj /home/user/projects/ai/models/GGUF/QWEN/38FN/IQ3_S/new/vision/mmproj-Qwen3.8-Flash-Next-BF16.gguf
       --gpu --ctx 262144 --kv q8 --vram-margin 256
       --addr 0.0.0.0:${PORT}
+  # ---- Basalt-RTX40, Mistral 5 Nano Preview (NemoChonk, MXFP4) ----------------
+  # Mistral's Mistral 5 Nano Preview (mistralai/NemoChonk-Nano-95B-A7B-Preview,
+  # revision 9cd610c3f4de49ebdaed5ca745acee74757713d6): 95.2B params, ~6.7B active
+  # a token, hybrid MoE (32 DeltaProduct mixers, 8 sparse attention, 28 MoE + 4
+  # dense of 72 blocks), 512 routed experts a layer top-10 + 1 shared, image input,
+  # 1,048,576-token context. Pack built locally on 2026-12-31 with the installed
+  # Basalt-RTX40 0.3.20 conversion script (the GGUF route does not exist for this
+  # arch - convert.py has no nemochonk --gguf adapter), exactly the documented way:
+  #   basalt-convert --checkpoint /home/user/projects/ai/models/MISTRAL/Nano-Preview \
+  #     --out /home/user/projects/ai/models/BASALT/Mistral-5-Nano-Preview-MXFP4.basalt --workers 16
+  # from the release's consolidated-*.safetensors + params.json + tekken.json (all
+  # four shards sha256-verified against the HF LFS oids). 59,214,119,806 B (55.15
+  # GiB), 8 sections, BASALTMF v2; `basalt doctor` clean on this host. The official
+  # prebuilt pack (FahadAlAlawi/Mistral-5-Nano-Basalt-RTX40, same size) is the
+  # fallback if this one ever needs replacing.
+  # Flags follow the fork's mistral5 guide (docs/models/mistral5.md) and mirror the
+  # Qwen4-35b-a3b-nvfp4_basalt entry where an analogue exists:
+  # - --max-context 1048576: the model's full 1M context window (the engine
+  #   default is only 8192).
+  # - --kv int8: the fork's own benchmark config for this pack (INT8 KV, --spec 4);
+  #   fp8 is the engine default.
+  # - --vision dynamic: image input with no standing VRAM (the pack carries the
+  #   Pixtral tower; dynamic borrows expert-cache slots during an encode).
+  # - --spec 4: the guide's one-card config (anchor + 3 drafts of the pack's MTP
+  #   block; drafting is exact - verified tokens - so no quality cost). No
+  #   --drafter: that flag is qwen4exp-only; mistral5 loads its MTP block itself.
+  # - --max-running 2: two request slots share the KV pool and need extra
+  #   batch-buffer memory; additional requests queue.
+  # - --expert-cache auto: the package ships data/profiles/mistral5-72x512.prof,
+  #   so auto has its profile and --resident-experts defaults on (no flag to give).
+  # - --ram-reserve-mib 8192, as the other basalt entries: this pack wants ~42 GiB
+  #   of system RAM beside the card per the fork's measurement; the box is 124 GiB
+  #   with the desktop and DSH resident, so the guard keeps 8 GiB free while
+  #   serving. No --ple-io: this pack has no n-gram table (that is qwen4exp).
+  # - --vram-reserve-mib left unset: the model's own default on Linux applies
+  #   (the guide's floor), and --expert-cache auto sizes from it.
+  # No --alias: llama-swap answers /v1/models with the YAML key, so the name the
+  # pack reports is invisible to clients. First load reads 55.15 GiB;
+  # healthCheckTimeout 600 covers it.
+  Mistral-5-Nano-Preview-mxfp4_basalt:
+    capabilities:
+      # pack carries the Pixtral vision tower; --vision dynamic stages it per encode.
+      in: [text, image]
+      tools: true
+      context: 1048576
+    cmd: >
+      ${basalt}
+      /home/user/projects/ai/models/BASALT/Mistral-5-Nano-Preview-MXFP4.basalt
+      --host 0.0.0.0 --port ${PORT}
+      --allowed-host vallium.nix.internal --allowed-host vallium.nb.internal
+      --max-context 1048576
+      --kv int8
+      --vision dynamic
+      --spec 4
+      --expert-cache auto
+      --ram-reserve-mib 8192
+      --vram-reserve-mib 128
+      --max-running 1
+    # keep max-running on 1 till this commit lands into current one https://github.com/FahadAlAlawi/Basalt-RTX40/commit/3235e7f
